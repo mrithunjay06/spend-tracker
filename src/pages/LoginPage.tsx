@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
 import { Link, Navigate } from 'react-router-dom';
 import { Mail, Wallet } from 'lucide-react';
-import { OAuthButtons } from '../components/auth/OAuthButtons';
 import { PasswordInput } from '../components/ui/PasswordInput';
 import { useAuth } from '../context/AuthContext';
 
@@ -90,10 +89,6 @@ export function LoginPage() {
             {submitting ? 'Signing in...' : 'Sign In'}
           </button>
         </form>
-
-        <div className="mt-4">
-          <OAuthButtons onError={setError} />
-        </div>
 
         <p className="text-center text-xs text-slate-500 dark:text-slate-400 mt-6">
           New to SpendPulse?{' '}

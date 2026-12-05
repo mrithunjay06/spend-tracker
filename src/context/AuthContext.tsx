@@ -2,8 +2,6 @@ import React, { createContext, useContext, useEffect, useState } from 'react';
 import type { Session, User } from '@supabase/supabase-js';
 import { isSupabaseConfigured, supabase } from '../lib/supabaseClient';
 
-export type OAuthProvider = 'google' | 'apple';
-
 export function extractDisplayName(user: User | null): string {
   if (!user) return '';
   const meta = user.user_metadata ?? {};
@@ -24,7 +22,6 @@ interface AuthContextValue {
     password: string,
     displayName: string
   ) => Promise<{ error: string | null; needsConfirmation: boolean }>;
-  signInWithProvider: (provider: OAuthProvider) => Promise<{ error: string | null }>;
   updateDisplayName: (name: string) => Promise<{ error: string | null }>;
   updatePassword: (password: string) => Promise<{ error: string | null }>;
   signOut: () => Promise<void>;
@@ -99,16 +96,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     return { error: null, needsConfirmation };
   };
 
-  const signInWithProvider = async (provider: OAuthProvider) => {
-    if (!supabase) return { error: 'Supabase is not configured.' };
-    const redirectTo = `${window.location.origin}${window.location.pathname}`;
-    const { error } = await supabase.auth.signInWithOAuth({
-      provider,
-      options: { redirectTo },
-    });
-    return { error: error ? error.message : null };
-  };
-
   const updateDisplayName = async (name: string) => {
     if (!supabase) return { error: 'Supabase is not configured.' };
     const cleanName = name.trim();
@@ -145,7 +132,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         isConfigured: isSupabaseConfigured,
         signIn,
         signUp,
-        signInWithProvider,
         updateDisplayName,
         updatePassword,
         signOut,
