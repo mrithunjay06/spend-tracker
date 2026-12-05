@@ -49,13 +49,17 @@ CREATE TABLE IF NOT EXISTS public.transactions (
   amount numeric(10,2) NOT NULL CHECK (amount > 0),
   note text DEFAULT '',
   payment_mode text NOT NULL DEFAULT 'UPI' CHECK (payment_mode IN ('UPI', 'Cash', 'Card')),
+  is_anonymous boolean NOT NULL DEFAULT false,
   transaction_date date NOT NULL DEFAULT CURRENT_DATE,
   created_at timestamptz DEFAULT now()
 );
 
--- Safe migration if transactions table already existed before payment_mode was added
+-- Safe migration if transactions table already existed before payment_mode / is_anonymous were added
 ALTER TABLE public.transactions
   ADD COLUMN IF NOT EXISTS payment_mode text NOT NULL DEFAULT 'UPI';
+
+ALTER TABLE public.transactions
+  ADD COLUMN IF NOT EXISTS is_anonymous boolean NOT NULL DEFAULT false;
 
 DO $$
 BEGIN

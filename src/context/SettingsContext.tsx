@@ -21,6 +21,7 @@ function normalizeTransaction(row: any): Transaction {
     amount: Number(row.amount),
     note: row.note ?? '',
     payment_mode: normalizePaymentMode(row.payment_mode),
+    is_anonymous: Boolean(row.is_anonymous),
   };
 }
 
@@ -411,6 +412,7 @@ export function SettingsProvider({ children }: { children: React.ReactNode }) {
         amount: input.amount,
         note: input.note.trim(),
         payment_mode: input.payment_mode,
+        is_anonymous: Boolean(input.is_anonymous),
         transaction_date: input.transaction_date,
       })
       .select('*')
@@ -438,6 +440,7 @@ export function SettingsProvider({ children }: { children: React.ReactNode }) {
         amount: input.amount,
         note: input.note.trim(),
         payment_mode: input.payment_mode,
+        is_anonymous: Boolean(input.is_anonymous),
         transaction_date: input.transaction_date,
       })
       .eq('id', id)

@@ -182,6 +182,7 @@ export function SettingsPage() {
       'Date',
       'Category',
       'Payment Mode',
+      'Anonymous',
       'Amount',
       'Currency',
       'Note',
@@ -192,6 +193,7 @@ export function SettingsPage() {
         (tx.category_id && categoryNameMap.get(tx.category_id)) || 'Other'
       ),
       escapeCsvField(tx.payment_mode || 'UPI'),
+      escapeCsvField(tx.is_anonymous ? 'Yes' : 'No'),
       escapeCsvField(tx.amount),
       escapeCsvField(settings.currency),
       escapeCsvField(tx.note ?? ''),

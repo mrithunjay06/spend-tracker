@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Banknote, CreditCard, Smartphone, Trash2, X } from 'lucide-react';
+import { Banknote, CreditCard, EyeOff, Smartphone, Trash2, X } from 'lucide-react';
 import { useSettings } from '../../context/SettingsContext';
 import { getTodayISO } from '../../lib/dateUtils';
 import { getCategoryIcon } from '../../lib/icons';
@@ -27,6 +27,7 @@ export function TransactionModal({
   const [amount, setAmount] = useState('');
   const [categoryId, setCategoryId] = useState<string>('');
   const [paymentMode, setPaymentMode] = useState<PaymentMode>('UPI');
+  const [isAnonymous, setIsAnonymous] = useState(false);
   const [note, setNote] = useState('');
   const [date, setDate] = useState(getTodayISO());
   const [saving, setSaving] = useState(false);
@@ -46,12 +47,14 @@ export function TransactionModal({
         editingTransaction.category_id ?? categories[0]?.id ?? ''
       );
       setPaymentMode(editingTransaction.payment_mode ?? 'UPI');
+      setIsAnonymous(Boolean(editingTransaction.is_anonymous));
       setNote(editingTransaction.note ?? '');
       setDate(editingTransaction.transaction_date);
     } else {
       setAmount('');
       setCategoryId(categories[0]?.id ?? '');
       setPaymentMode('UPI');
+      setIsAnonymous(false);
       setNote('');
       setDate(getTodayISO());
     }
@@ -86,6 +89,7 @@ export function TransactionModal({
       category_id: categoryId || null,
       note,
       payment_mode: paymentMode,
+      is_anonymous: isAnonymous,
       transaction_date: date,
     };
 
@@ -291,6 +295,45 @@ export function TransactionModal({
                 className="w-full px-3.5 py-2.5 text-sm rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-emerald-500"
               />
             </div>
+          </div>
+
+          {/* Anonymous Spending Toggle */}
+          <div className="flex items-center justify-between gap-3 px-3.5 py-3 rounded-2xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
+            <div className="flex items-start gap-2.5 min-w-0">
+              <EyeOff
+                size={16}
+                className={`mt-0.5 shrink-0 ${
+                  isAnonymous
+                    ? 'text-violet-500'
+                    : 'text-slate-400 dark:text-slate-500'
+                }`}
+              />
+              <div className="min-w-0">
+                <p className="text-xs font-semibold text-slate-900 dark:text-slate-100">
+                  Anonymous Spending
+                </p>
+                <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                  Track separately — won&apos;t affect your weekly budget
+                </p>
+              </div>
+            </div>
+
+            <button
+              type="button"
+              role="switch"
+              aria-checked={isAnonymous}
+              aria-label="Anonymous Spending"
+              onClick={() => setIsAnonymous((prev) => !prev)}
+              className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-violet-500 focus:ring-offset-2 dark:focus:ring-offset-slate-900 ${
+                isAnonymous ? 'bg-violet-600' : 'bg-slate-300 dark:bg-slate-700'
+              }`}
+            >
+              <span
+                className={`pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow-sm transition duration-200 ${
+                  isAnonymous ? 'translate-x-5' : 'translate-x-0'
+                }`}
+              />
+            </button>
           </div>
 
           {/* Actions */}

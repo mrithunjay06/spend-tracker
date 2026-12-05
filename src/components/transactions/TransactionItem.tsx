@@ -1,3 +1,4 @@
+import { EyeOff } from 'lucide-react';
 import { formatCurrency, formatShortDate } from '../../lib/dateUtils';
 import type { Category, Transaction } from '../../types';
 import { CategoryBadge } from '../ui/CategoryBadge';
@@ -40,13 +41,19 @@ export function TransactionItem({
           <p className="text-sm font-semibold text-slate-900 dark:text-slate-100 truncate">
             {title}
           </p>
-          <div className="flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400 mt-0.5 truncate">
+          <div className="flex flex-wrap items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400 mt-0.5">
             {subtitleParts.length > 0 && (
               <span className="truncate">{subtitleParts.join(' · ')}</span>
             )}
             <span className="px-1.5 py-0.5 rounded-md text-[10px] font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 shrink-0">
               {mode}
             </span>
+            {transaction.is_anonymous && (
+              <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md text-[10px] font-semibold bg-violet-500/15 text-violet-600 dark:text-violet-300 border border-violet-500/25 shrink-0">
+                <EyeOff size={10} />
+                <span>Anonymous</span>
+              </span>
+            )}
           </div>
         </div>
       </div>

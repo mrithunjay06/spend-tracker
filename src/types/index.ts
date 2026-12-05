@@ -30,6 +30,7 @@ export interface Transaction {
   amount: number;
   note: string;
   payment_mode: PaymentMode;
+  is_anonymous: boolean;
   transaction_date: string; // YYYY-MM-DD
   created_at?: string;
 }
@@ -39,5 +40,6 @@ export interface TransactionInput {
   category_id: string | null;
   note: string;
   payment_mode: PaymentMode;
+  is_anonymous: boolean;
   transaction_date: string;
 }

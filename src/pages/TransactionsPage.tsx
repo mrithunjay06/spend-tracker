@@ -8,10 +8,13 @@ import { getCategoryIcon } from '../lib/icons';
 import type { Category, Transaction } from '../types';
 
 type SortMode = 'newest' | 'highest';
+type VisibilityFilter = 'all' | 'regular' | 'anonymous';
 
 export function TransactionsPage() {
   const { settings, categories, transactions, dataLoading } = useSettings();
 
+  const [visibilityFilter, setVisibilityFilter] =
+    useState<VisibilityFilter>('all');
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategoryId, setSelectedCategoryId] = useState<string>('all');
   const [selectedMonth, setSelectedMonth] = useState<string>(''); // YYYY-MM or empty for all
@@ -30,6 +33,9 @@ export function TransactionsPage() {
     const query = searchQuery.trim().toLowerCase();
 
     const filtered = transactions.filter((tx) => {
+      if (visibilityFilter === 'regular' && tx.is_anonymous) return false;
+      if (visibilityFilter === 'anonymous' && !tx.is_anonymous) return false;
+
       if (
         selectedCategoryId !== 'all' &&
         tx.category_id !== selectedCategoryId
@@ -62,6 +68,7 @@ export function TransactionsPage() {
     );
   }, [
     transactions,
+    visibilityFilter,
     selectedCategoryId,
     selectedMonth,
     searchQuery,
@@ -106,7 +113,7 @@ export function TransactionsPage() {
 
   return (
     <div className="space-y-5 pb-24">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-xl font-bold text-slate-900 dark:text-slate-100">
             Transactions
@@ -118,6 +125,33 @@ export function TransactionsPage() {
               {formatCurrency(totalFilteredAmount, settings.currency)}
             </span>
           </p>
+        </div>
+
+        {/* 3-way Visibility Filter (All | Regular | Anonymous) */}
+        <div className="inline-flex p-1 rounded-2xl bg-slate-200/70 dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
+          {(
+            [
+              { id: 'all', label: 'All' },
+              { id: 'regular', label: 'Regular' },
+              { id: 'anonymous', label: 'Anonymous' },
+            ] as { id: VisibilityFilter; label: string }[]
+          ).map((opt) => {
+            const active = visibilityFilter === opt.id;
+            return (
+              <button
+                key={opt.id}
+                type="button"
+                onClick={() => setVisibilityFilter(opt.id)}
+                className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition-all ${
+                  active
+                    ? 'bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 shadow-sm'
+                    : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
+                }`}
+              >
+                {opt.label}
+              </button>
+            );
+          })}
         </div>
       </div>
 

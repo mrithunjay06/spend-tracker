@@ -26,6 +26,7 @@ import {
 import type { Category, Transaction } from '../types';
 
 type Timeframe = 'current_week' | 'past_week' | 'monthly';
+type VisibilityScope = 'regular' | 'anonymous' | 'combined';
 
 function getCurrentMonthValue(): string {
   const now = new Date();
@@ -35,6 +36,8 @@ function getCurrentMonthValue(): string {
 export function AnalysisPage() {
   const { settings, categories, transactions } = useSettings();
   const [timeframe, setTimeframe] = useState<Timeframe>('current_week');
+  const [visibilityScope, setVisibilityScope] =
+    useState<VisibilityScope>('regular');
   const [monthValue, setMonthValue] = useState<string>(getCurrentMonthValue);
   const [selectedCategoryId, setSelectedCategoryId] = useState<string | null>(null);
   const [editingTx, setEditingTx] = useState<Transaction | null>(null);
@@ -45,6 +48,16 @@ export function AnalysisPage() {
     categories.forEach((c) => map.set(c.id, c));
     return map;
   }, [categories]);
+
+  const scopedTransactions = useMemo(() => {
+    if (visibilityScope === 'regular') {
+      return transactions.filter((tx) => !tx.is_anonymous);
+    }
+    if (visibilityScope === 'anonymous') {
+      return transactions.filter((tx) => tx.is_anonymous);
+    }
+    return transactions;
+  }, [transactions, visibilityScope]);
 
   const analysis = useMemo(() => {
     const now = new Date();
@@ -72,7 +85,7 @@ export function AnalysisPage() {
 
       activityPoints = current.days.map((d) => ({
         label: d.label,
-        amount: transactions
+        amount: scopedTransactions
           .filter((tx) => tx.transaction_date === d.iso)
           .reduce((s, tx) => s + tx.amount, 0),
       }));
@@ -94,7 +107,7 @@ export function AnalysisPage() {
 
       activityPoints = prev.days.map((d) => ({
         label: d.label,
-        amount: transactions
+        amount: scopedTransactions
           .filter((tx) => tx.transaction_date === d.iso)
           .reduce((s, tx) => s + tx.amount, 0),
       }));
@@ -123,7 +136,7 @@ export function AnalysisPage() {
       activityPoints = Array.from({ length: bounds.daysInMonth }, (_, i) => {
         const dayNum = i + 1;
         const iso = toLocalISO(new Date(year, monthIdx, dayNum));
-        const dayTotal = transactions
+        const dayTotal = scopedTransactions
           .filter((tx) => tx.transaction_date === iso)
           .reduce((s, tx) => s + tx.amount, 0);
         return {
@@ -133,10 +146,10 @@ export function AnalysisPage() {
       });
     }
 
-    const periodTxs = transactions.filter(
+    const periodTxs = scopedTransactions.filter(
       (tx) => tx.transaction_date >= startISO && tx.transaction_date <= endISO
     );
-    const prevTxs = transactions.filter(
+    const prevTxs = scopedTransactions.filter(
       (tx) =>
         tx.transaction_date >= prevStartISO && tx.transaction_date <= prevEndISO
     );
@@ -209,7 +222,7 @@ export function AnalysisPage() {
   }, [
     timeframe,
     monthValue,
-    transactions,
+    scopedTransactions,
     categories,
     categoryMap,
     settings.week_start_day,
@@ -243,8 +256,8 @@ export function AnalysisPage() {
         </p>
       </div>
 
-      {/* Timeframe Selector Tabs */}
-      <div className="flex flex-wrap items-center justify-between gap-3">
+      {/* Timeframe & Scope Selectors */}
+      <div className="flex flex-wrap items-center justify-between gap-2.5">
         <div className="inline-flex p-1 rounded-2xl bg-slate-200/70 dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
           {(
             [
@@ -271,17 +284,49 @@ export function AnalysisPage() {
           })}
         </div>
 
-        {timeframe === 'monthly' && (
-          <input
-            type="month"
-            aria-label="Select month"
-            value={monthValue}
-            onChange={(e) => {
-              if (e.target.value) setMonthValue(e.target.value);
-            }}
-            className="px-3 py-1.5 text-xs font-semibold rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-500"
-          />
-        )}
+        <div className="flex flex-wrap items-center gap-2">
+          {/* Regular | Anonymous | Combined Toggle */}
+          <div className="inline-flex p-1 rounded-2xl bg-slate-200/70 dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
+            {(
+              [
+                { id: 'regular', label: 'Regular' },
+                { id: 'anonymous', label: 'Anonymous' },
+                { id: 'combined', label: 'Combined' },
+              ] as { id: VisibilityScope; label: string }[]
+            ).map((opt) => {
+              const active = visibilityScope === opt.id;
+              return (
+                <button
+                  key={opt.id}
+                  type="button"
+                  onClick={() => {
+                    setVisibilityScope(opt.id);
+                    setSelectedCategoryId(null);
+                  }}
+                  className={`px-2.5 py-1.5 rounded-xl text-xs font-semibold transition-all ${
+                    active
+                      ? 'bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 shadow-sm'
+                      : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
+                  }`}
+                >
+                  {opt.label}
+                </button>
+              );
+            })}
+          </div>
+
+          {timeframe === 'monthly' && (
+            <input
+              type="month"
+              aria-label="Select month"
+              value={monthValue}
+              onChange={(e) => {
+                if (e.target.value) setMonthValue(e.target.value);
+              }}
+              className="px-3 py-1.5 text-xs font-semibold rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-500"
+            />
+          )}
+        </div>
       </div>
 
       {/* Summary KPI Strip */}

@@ -1,11 +1,11 @@
 import { useMemo, useState } from 'react';
-import { ArrowRight, Plus, ShieldCheck, AlertTriangle } from 'lucide-react';
+import { ArrowRight, EyeOff, Plus, ShieldCheck, AlertTriangle } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { ActivityChart } from '../components/analysis/ActivityChart';
 import { TransactionItem } from '../components/transactions/TransactionItem';
 import { TransactionModal } from '../components/transactions/TransactionModal';
 import { useSettings } from '../context/SettingsContext';
-import { formatCurrency, getWeekBounds } from '../lib/dateUtils';
+import { formatCurrency, getMonthBounds, getWeekBounds } from '../lib/dateUtils';
 import type { Category, Transaction } from '../types';
 
 export function HomePage() {
@@ -21,8 +21,11 @@ export function HomePage() {
   }, [categories]);
 
   const weekStats = useMemo(() => {
-    const bounds = getWeekBounds(new Date(), settings.week_start_day);
-    const weeklySpent = transactions
+    const now = new Date();
+    const bounds = getWeekBounds(now, settings.week_start_day);
+    const regularTxs = transactions.filter((tx) => !tx.is_anonymous);
+
+    const weeklySpent = regularTxs
       .filter(
         (tx) =>
           tx.transaction_date >= bounds.startISO &&
@@ -38,10 +41,27 @@ export function HomePage() {
 
     const activityPoints = bounds.days.map((d) => ({
       label: d.label,
-      amount: transactions
+      amount: regularTxs
         .filter((tx) => tx.transaction_date === d.iso)
         .reduce((sum, tx) => sum + tx.amount, 0),
     }));
+
+    const monthBounds = getMonthBounds(now.getFullYear(), now.getMonth());
+    const anonymousTxs = transactions.filter((tx) => tx.is_anonymous);
+    const anonymousWeekTotal = anonymousTxs
+      .filter(
+        (tx) =>
+          tx.transaction_date >= bounds.startISO &&
+          tx.transaction_date <= bounds.endISO
+      )
+      .reduce((sum, tx) => sum + tx.amount, 0);
+    const anonymousMonthTotal = anonymousTxs
+      .filter(
+        (tx) =>
+          tx.transaction_date >= monthBounds.startISO &&
+          tx.transaction_date <= monthBounds.endISO
+      )
+      .reduce((sum, tx) => sum + tx.amount, 0);
 
     return {
       bounds,
@@ -51,6 +71,8 @@ export function HomePage() {
       usagePercent,
       safePerDay,
       activityPoints,
+      anonymousWeekTotal,
+      anonymousMonthTotal,
     };
   }, [transactions, settings.weekly_budget, settings.week_start_day]);
 
@@ -200,6 +222,44 @@ export function HomePage() {
           </span>
         </div>
       </section>
+
+      {/* Compact Anonymous Spending Mini-Card */}
+      {(weekStats.anonymousWeekTotal > 0 ||
+        weekStats.anonymousMonthTotal > 0) && (
+        <section className="flex items-center justify-between gap-3 px-4 py-3 rounded-2xl bg-violet-500/10 border border-violet-500/25">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <div className="w-8 h-8 rounded-xl bg-violet-500/15 border border-violet-500/30 flex items-center justify-center text-violet-500 shrink-0">
+              <EyeOff size={15} />
+            </div>
+            <div className="min-w-0">
+              <p className="text-xs font-bold text-slate-900 dark:text-slate-100">
+                Anonymous Spending
+              </p>
+              <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                Excluded from weekly budget
+              </p>
+            </div>
+          </div>
+
+          <div className="text-right shrink-0 tabular-nums">
+            <p className="text-sm font-extrabold text-violet-600 dark:text-violet-300">
+              {formatCurrency(weekStats.anonymousWeekTotal, settings.currency)}{' '}
+              <span className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
+                this week
+              </span>
+            </p>
+            {weekStats.anonymousMonthTotal !== weekStats.anonymousWeekTotal && (
+              <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                {formatCurrency(
+                  weekStats.anonymousMonthTotal,
+                  settings.currency
+                )}{' '}
+                this month
+              </p>
+            )}
+          </div>
+        </section>
+      )}
 
       {/* Recent Transactions */}
       <section className="space-y-3">
