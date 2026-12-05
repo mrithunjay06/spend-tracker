@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Link, Navigate } from 'react-router-dom';
-import { CheckCircle2, Lock, Mail, Wallet } from 'lucide-react';
+import { CheckCircle2, Mail, Wallet } from 'lucide-react';
+import { PasswordInput } from '../components/ui/PasswordInput';
 import { useAuth } from '../context/AuthContext';
 
 export function RegisterPage() {
@@ -115,57 +116,25 @@ export function RegisterPage() {
                 </div>
               </div>
 
-              <div>
-                <label
-                  htmlFor="reg-password"
-                  className="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5"
-                >
-                  Password
-                </label>
-                <div className="relative">
-                  <Lock
-                    size={16}
-                    className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400"
-                  />
-                  <input
-                    id="reg-password"
-                    type="password"
-                    required
-                    minLength={6}
-                    autoComplete="new-password"
-                    placeholder="At least 6 characters"
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    className="w-full pl-10 pr-3.5 py-2.5 text-sm rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-emerald-500"
-                  />
-                </div>
-              </div>
+              <PasswordInput
+                id="reg-password"
+                label="Password"
+                value={password}
+                onChange={setPassword}
+                minLength={6}
+                autoComplete="new-password"
+                placeholder="At least 6 characters"
+              />
 
-              <div>
-                <label
-                  htmlFor="reg-confirm"
-                  className="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5"
-                >
-                  Confirm Password
-                </label>
-                <div className="relative">
-                  <Lock
-                    size={16}
-                    className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400"
-                  />
-                  <input
-                    id="reg-confirm"
-                    type="password"
-                    required
-                    minLength={6}
-                    autoComplete="new-password"
-                    placeholder="Re-enter password"
-                    value={confirmPassword}
-                    onChange={(e) => setConfirmPassword(e.target.value)}
-                    className="w-full pl-10 pr-3.5 py-2.5 text-sm rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-emerald-500"
-                  />
-                </div>
-              </div>
+              <PasswordInput
+                id="reg-confirm"
+                label="Confirm Password"
+                value={confirmPassword}
+                onChange={setConfirmPassword}
+                minLength={6}
+                autoComplete="new-password"
+                placeholder="Re-enter password"
+              />
 
               <button
                 type="submit"
