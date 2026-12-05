@@ -3,6 +3,7 @@ import { Banknote, CreditCard, EyeOff, Smartphone, Trash2, X } from 'lucide-reac
 import { useSettings } from '../../context/SettingsContext';
 import { getTodayISO } from '../../lib/dateUtils';
 import { getCategoryIcon } from '../../lib/icons';
+import { useModalBackHandler } from '../../lib/useModalBackHandler';
 import { PAYMENT_MODES, type PaymentMode, type Transaction } from '../../types';
 
 interface TransactionModalProps {
@@ -35,6 +36,8 @@ export function TransactionModal({
   const [error, setError] = useState<string | null>(null);
 
   const amountInputRef = useRef<HTMLInputElement>(null);
+
+  useModalBackHandler(open, onClose);
 
   useEffect(() => {
     if (!open) return;

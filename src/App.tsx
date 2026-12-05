@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { HashRouter, Navigate, Route, Routes } from 'react-router-dom';
-import { Database, Wallet } from 'lucide-react';
+import { Database, User, Wallet } from 'lucide-react';
 import { Navbar } from './components/layout/Navbar';
 import { SideDrawer } from './components/layout/SideDrawer';
 import { AuthProvider, useAuth } from './context/AuthContext';
@@ -8,13 +8,14 @@ import { SettingsProvider } from './context/SettingsContext';
 import { AnalysisPage } from './pages/AnalysisPage';
 import { HomePage } from './pages/HomePage';
 import { LoginPage } from './pages/LoginPage';
+import { ProfilePage } from './pages/ProfilePage';
 import { RegisterPage } from './pages/RegisterPage';
 import { SettingsPage } from './pages/SettingsPage';
 import { TransactionsPage } from './pages/TransactionsPage';
 
 function SupabaseSetupNotice() {
   return (
-    <div className="min-h-screen flex items-center justify-center p-4 bg-slate-50 dark:bg-slate-950">
+    <div className="min-h-[100dvh] flex items-center justify-center p-4 bg-slate-50 dark:bg-slate-950">
       <div className="w-full max-w-lg rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 sm:p-8 shadow-xl space-y-5">
         <div className="flex items-center gap-3">
           <div className="w-11 h-11 rounded-2xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-amber-500">
@@ -49,13 +50,87 @@ function SupabaseSetupNotice() {
   );
 }
 
+function UsernameOnboardingModal() {
+  const { updateDisplayName } = useAuth();
+  const [name, setName] = useState('');
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setError(null);
+    if (!name.trim()) {
+      setError('Please enter your name so we know how to greet you.');
+      return;
+    }
+    setSaving(true);
+    const { error: saveErr } = await updateDisplayName(name.trim());
+    setSaving(false);
+    if (saveErr) setError(saveErr);
+  };
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/75 backdrop-blur-sm">
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="username-prompt-title"
+        className="w-full max-w-sm rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 shadow-2xl space-y-4"
+      >
+        <div className="flex items-center gap-3">
+          <div className="w-10 h-10 rounded-2xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-500">
+            <User size={20} />
+          </div>
+          <div>
+            <h2
+              id="username-prompt-title"
+              className="text-base font-bold text-slate-900 dark:text-slate-100"
+            >
+              What should we call you?
+            </h2>
+            <p className="text-xs text-slate-500 dark:text-slate-400">
+              Enter your name to personalize your home screen
+            </p>
+          </div>
+        </div>
+
+        {error && (
+          <div className="p-3 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-600 dark:text-rose-400 text-xs font-medium">
+            {error}
+          </div>
+        )}
+
+        <form onSubmit={handleSubmit} className="space-y-3">
+          <input
+            type="text"
+            required
+            autoFocus
+            maxLength={40}
+            placeholder="Your name or nickname"
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            className="w-full px-3.5 py-2.5 text-sm rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-emerald-500"
+          />
+          <button
+            type="submit"
+            disabled={saving}
+            className="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 disabled:opacity-60 text-white text-sm font-semibold transition-colors"
+          >
+            {saving ? 'Saving...' : 'Continue'}
+          </button>
+        </form>
+      </div>
+    </div>
+  );
+}
+
 function ProtectedShell({ children }: { children: React.ReactNode }) {
-  const { user, loading } = useAuth();
+  const { user, displayName, loading } = useAuth();
   const [drawerOpen, setDrawerOpen] = useState(false);
 
   if (loading) {
     return (
-      <div className="min-h-screen flex flex-col items-center justify-center gap-3 bg-slate-50 dark:bg-slate-950">
+      <div className="min-h-[100dvh] flex flex-col items-center justify-center gap-3 bg-slate-50 dark:bg-slate-950">
         <div className="w-11 h-11 rounded-2xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-500 animate-pulse">
           <Wallet size={22} />
         </div>
@@ -71,10 +146,11 @@ function ProtectedShell({ children }: { children: React.ReactNode }) {
   }
 
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100">
+    <div className="min-h-[100dvh] bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100">
       <Navbar onOpenDrawer={() => setDrawerOpen(true)} />
       <SideDrawer open={drawerOpen} onClose={() => setDrawerOpen(false)} />
-      <main className="max-w-3xl mx-auto px-4 pt-5">{children}</main>
+      <main className="max-w-3xl mx-auto px-4 pt-4">{children}</main>
+      {!displayName && <UsernameOnboardingModal />}
     </div>
   );
 }
@@ -111,6 +187,14 @@ function AppRoutes() {
         element={
           <ProtectedShell>
             <AnalysisPage />
+          </ProtectedShell>
+        }
+      />
+      <Route
+        path="/profile"
+        element={
+          <ProtectedShell>
+            <ProfilePage />
           </ProtectedShell>
         }
       />

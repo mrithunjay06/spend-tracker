@@ -5,11 +5,13 @@ import {
   ListOrdered,
   LogOut,
   Settings,
+  User,
   Wallet,
   X,
 } from 'lucide-react';
 import { NavLink } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
+import { useModalBackHandler } from '../../lib/useModalBackHandler';
 import { usePwaInstall } from '../../lib/usePwaInstall';
 
 interface SideDrawerProps {
@@ -21,12 +23,15 @@ const NAV_ITEMS = [
   { to: '/', label: 'Home', icon: Home, end: true },
   { to: '/transactions', label: 'Transactions', icon: ListOrdered, end: false },
   { to: '/analysis', label: 'Analysis', icon: BarChart3, end: false },
+  { to: '/profile', label: 'Profile', icon: User, end: false },
   { to: '/settings', label: 'Settings', icon: Settings, end: false },
 ];
 
 export function SideDrawer({ open, onClose }: SideDrawerProps) {
-  const { user, signOut } = useAuth();
+  const { user, displayName, signOut } = useAuth();
   const { canInstall, promptInstall } = usePwaInstall();
+
+  useModalBackHandler(open, onClose);
 
   if (!open) return null;
 
@@ -110,7 +115,7 @@ export function SideDrawer({ open, onClose }: SideDrawerProps) {
           {user?.email && (
             <div className="px-2">
               <p className="text-[11px] uppercase tracking-wider text-slate-400 dark:text-slate-500 font-semibold">
-                Signed in as
+                {displayName || 'Signed in as'}
               </p>
               <p className="text-xs font-medium text-slate-700 dark:text-slate-300 truncate mt-0.5">
                 {user.email}

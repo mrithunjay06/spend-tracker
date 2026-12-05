@@ -4,15 +4,37 @@ import { Link } from 'react-router-dom';
 import { ActivityChart } from '../components/analysis/ActivityChart';
 import { TransactionItem } from '../components/transactions/TransactionItem';
 import { TransactionModal } from '../components/transactions/TransactionModal';
+import { useAuth } from '../context/AuthContext';
 import { useSettings } from '../context/SettingsContext';
 import { formatCurrency, getMonthBounds, getWeekBounds } from '../lib/dateUtils';
 import type { Category, Transaction } from '../types';
 
+function getGreetingPrefix(hour: number): string {
+  if (hour < 12) return 'Good Morning,';
+  if (hour < 17) return 'Good Afternoon,';
+  return 'Good Evening,';
+}
+
 export function HomePage() {
+  const { displayName } = useAuth();
   const { settings, categories, transactions, dataLoading, dataError } =
     useSettings();
   const [modalOpen, setModalOpen] = useState(false);
   const [editingTx, setEditingTx] = useState<Transaction | null>(null);
+
+  const greeting = useMemo(() => {
+    const now = new Date();
+    const dateLabel = now.toLocaleDateString('en-GB', {
+      weekday: 'long',
+      day: 'numeric',
+      month: 'long',
+    });
+    return {
+      prefix: getGreetingPrefix(now.getHours()),
+      name: (displayName || 'Friend').toUpperCase(),
+      dateLabel,
+    };
+  }, [displayName]);
 
   const categoryMap = useMemo(() => {
     const map = new Map<string, Category>();
@@ -77,7 +99,7 @@ export function HomePage() {
   }, [transactions, settings.weekly_budget, settings.week_start_day]);
 
   const recentTransactions = useMemo(
-    () => transactions.slice(0, 7),
+    () => transactions.slice(0, 4),
     [transactions]
   );
 
@@ -106,7 +128,20 @@ export function HomePage() {
   };
 
   return (
-    <div className="space-y-6 pb-24">
+    <div className="space-y-5 pb-24">
+      {/* Greeting Header */}
+      <section className="px-1 pt-0.5">
+        <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
+          {greeting.prefix}
+        </p>
+        <h1 className="text-xl sm:text-2xl font-extrabold tracking-tight text-slate-900 dark:text-slate-100 mt-0.5 truncate">
+          {greeting.name}
+        </h1>
+        <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+          {greeting.dateLabel}
+        </p>
+      </section>
+
       {dataError && (
         <div className="p-4 rounded-2xl bg-rose-500/10 border border-rose-500/30 text-rose-600 dark:text-rose-400 text-xs font-medium flex items-start gap-2.5">
           <AlertTriangle size={16} className="shrink-0 mt-0.5" />

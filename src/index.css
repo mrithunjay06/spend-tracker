@@ -6,6 +6,11 @@
   html {
     font-size: 105%;
     -webkit-tap-highlight-color: transparent;
+    overscroll-behavior-y: contain;
+  }
+
+  body {
+    overscroll-behavior-y: contain;
   }
 
   /* Hide scrollbars cleanly for horizontal pill lists */

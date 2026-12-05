@@ -1,4 +1,5 @@
 import { useSettings } from '../../context/SettingsContext';
+import { useModalBackHandler } from '../../lib/useModalBackHandler';
 import type { ThemeMode } from '../../types';
 
 interface AppearanceModalProps {
@@ -14,6 +15,8 @@ const THEME_OPTIONS: { id: ThemeMode; label: string }[] = [
 
 export function AppearanceModal({ open, onClose }: AppearanceModalProps) {
   const { theme, amoledMode, setThemeMode, setAmoledMode } = useSettings();
+
+  useModalBackHandler(open, onClose);
 
   if (!open) return null;
 

@@ -1,11 +1,13 @@
 import React, { useState } from 'react';
 import { Link, Navigate } from 'react-router-dom';
-import { CheckCircle2, Mail, Wallet } from 'lucide-react';
+import { CheckCircle2, Mail, User, Wallet } from 'lucide-react';
+import { OAuthButtons } from '../components/auth/OAuthButtons';
 import { PasswordInput } from '../components/ui/PasswordInput';
 import { useAuth } from '../context/AuthContext';
 
 export function RegisterPage() {
   const { user, signUp } = useAuth();
+  const [displayName, setDisplayName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
@@ -21,6 +23,11 @@ export function RegisterPage() {
     e.preventDefault();
     setError(null);
 
+    if (!displayName.trim()) {
+      setError('Please enter your name or nickname.');
+      return;
+    }
+
     if (password.length < 6) {
       setError('Password must be at least 6 characters.');
       return;
@@ -34,7 +41,8 @@ export function RegisterPage() {
     setSubmitting(true);
     const { error: signUpError, needsConfirmation } = await signUp(
       email.trim(),
-      password
+      password,
+      displayName.trim()
     );
     setSubmitting(false);
 
@@ -49,7 +57,7 @@ export function RegisterPage() {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center p-4 bg-slate-50 dark:bg-slate-950">
+    <div className="min-h-[100dvh] flex items-center justify-center p-4 bg-slate-50 dark:bg-slate-950">
       <div className="w-full max-w-md rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-6 sm:p-8 shadow-xl">
         <div className="flex flex-col items-center text-center mb-6">
           <div className="w-12 h-12 rounded-2xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-500 mb-3">
@@ -91,6 +99,32 @@ export function RegisterPage() {
             )}
 
             <form onSubmit={handleSubmit} className="space-y-4">
+              <div>
+                <label
+                  htmlFor="reg-name"
+                  className="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5"
+                >
+                  Your Name
+                </label>
+                <div className="relative">
+                  <User
+                    size={16}
+                    className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400"
+                  />
+                  <input
+                    id="reg-name"
+                    type="text"
+                    required
+                    maxLength={40}
+                    autoComplete="name"
+                    placeholder="What should we call you?"
+                    value={displayName}
+                    onChange={(e) => setDisplayName(e.target.value)}
+                    className="w-full pl-10 pr-3.5 py-2.5 text-sm rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                  />
+                </div>
+              </div>
+
               <div>
                 <label
                   htmlFor="reg-email"
@@ -144,6 +178,10 @@ export function RegisterPage() {
                 {submitting ? 'Creating account...' : 'Create Account'}
               </button>
             </form>
+
+            <div className="mt-4">
+              <OAuthButtons onError={setError} />
+            </div>
 
             <p className="text-center text-xs text-slate-500 dark:text-slate-400 mt-6">
               Already have an account?{' '}
