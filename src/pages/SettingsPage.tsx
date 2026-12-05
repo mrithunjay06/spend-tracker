@@ -1,0 +1,558 @@
+import React, { useEffect, useState } from 'react';
+import {
+  Check,
+  Download,
+  Lock,
+  Moon,
+  Pencil,
+  Plus,
+  Sun,
+  Trash2,
+  X,
+} from 'lucide-react';
+import { CategoryBadge } from '../components/ui/CategoryBadge';
+import { IconPicker } from '../components/ui/IconPicker';
+import { useSettings } from '../context/SettingsContext';
+import { getTodayISO } from '../lib/dateUtils';
+import { PRESET_CATEGORY_COLORS } from '../lib/icons';
+import type { Category } from '../types';
+
+const CURRENCY_OPTIONS = [
+  { symbol: '₹', label: '₹ (INR)' },
+  { symbol: '$', label: '$ (USD)' },
+  { symbol: '€', label: '€ (EUR)' },
+  { symbol: '£', label: '£ (GBP)' },
+  { symbol: '¥', label: '¥ (JPY/CNY)' },
+  { symbol: 'A$', label: 'A$ (AUD)' },
+  { symbol: 'C$', label: 'C$ (CAD)' },
+];
+
+function escapeCsvField(value: string | number): string {
+  const str = String(value ?? '');
+  if (/[",\n\r]/.test(str)) {
+    return `"${str.replace(/"/g, '""')}"`;
+  }
+  return str;
+}
+
+export function SettingsPage() {
+  const {
+    settings,
+    categories,
+    transactions,
+    theme,
+    toggleTheme,
+    updateSettings,
+    addCategory,
+    updateCategory,
+    deleteCategory,
+  } = useSettings();
+
+  // Budget configuration state
+  const [weeklyBudget, setWeeklyBudget] = useState(
+    String(settings.weekly_budget)
+  );
+  const [weekStartDay, setWeekStartDay] = useState<0 | 1>(
+    settings.week_start_day
+  );
+  const [currency, setCurrency] = useState(settings.currency);
+  const [budgetSaving, setBudgetSaving] = useState(false);
+  const [budgetSavedMsg, setBudgetSavedMsg] = useState<string | null>(null);
+  const [budgetError, setBudgetError] = useState<string | null>(null);
+
+  // Category manager state
+  const [catFormOpen, setCatFormOpen] = useState(false);
+  const [editingCat, setEditingCat] = useState<Category | null>(null);
+  const [catName, setCatName] = useState('');
+  const [catIcon, setCatIcon] = useState('tag');
+  const [catColor, setCatColor] = useState(PRESET_CATEGORY_COLORS[0]);
+  const [catSaving, setCatSaving] = useState(false);
+  const [catError, setCatError] = useState<string | null>(null);
+  const [confirmDeleteCatId, setConfirmDeleteCatId] = useState<string | null>(
+    null
+  );
+
+  useEffect(() => {
+    setWeeklyBudget(String(settings.weekly_budget));
+    setWeekStartDay(settings.week_start_day);
+    setCurrency(settings.currency);
+  }, [settings.weekly_budget, settings.week_start_day, settings.currency]);
+
+  const handleSaveBudget = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setBudgetError(null);
+    setBudgetSavedMsg(null);
+
+    const parsed = Number(weeklyBudget);
+    if (!Number.isFinite(parsed) || parsed < 0) {
+      setBudgetError('Please enter a valid weekly budget amount.');
+      return;
+    }
+
+    setBudgetSaving(true);
+    const { error } = await updateSettings({
+      weekly_budget: Math.round(parsed * 100) / 100,
+      week_start_day: weekStartDay,
+      currency,
+    });
+    setBudgetSaving(false);
+
+    if (error) {
+      setBudgetError(error);
+      return;
+    }
+
+    setBudgetSavedMsg('Budget settings saved.');
+    setTimeout(() => setBudgetSavedMsg(null), 2500);
+  };
+
+  const openAddCategory = () => {
+    setEditingCat(null);
+    setCatName('');
+    setCatIcon('tag');
+    setCatColor(PRESET_CATEGORY_COLORS[0]);
+    setCatError(null);
+    setCatFormOpen(true);
+  };
+
+  const openEditCategory = (cat: Category) => {
+    setEditingCat(cat);
+    setCatName(cat.name);
+    setCatIcon(cat.icon);
+    setCatColor(cat.color);
+    setCatError(null);
+    setCatFormOpen(true);
+  };
+
+  const handleSaveCategory = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setCatError(null);
+
+    if (!catName.trim()) {
+      setCatError('Category name is required.');
+      return;
+    }
+
+    const normalizedHex = /^#[0-9A-Fa-f]{6}$/.test(catColor.trim())
+      ? catColor.trim().toUpperCase()
+      : '#64748B';
+
+    setCatSaving(true);
+    const res = editingCat
+      ? await updateCategory(editingCat.id, {
+          name: catName.trim(),
+          icon: catIcon,
+          color: normalizedHex,
+        })
+      : await addCategory({
+          name: catName.trim(),
+          icon: catIcon,
+          color: normalizedHex,
+        });
+    setCatSaving(false);
+
+    if (res.error) {
+      setCatError(res.error);
+      return;
+    }
+
+    setCatFormOpen(false);
+  };
+
+  const handleDeleteCategory = async (cat: Category) => {
+    if (confirmDeleteCatId !== cat.id) {
+      setConfirmDeleteCatId(cat.id);
+      return;
+    }
+    setCatError(null);
+    const res = await deleteCategory(cat.id);
+    setConfirmDeleteCatId(null);
+    if (res.error) {
+      setCatError(res.error);
+    }
+  };
+
+  const handleExportCsv = () => {
+    const categoryNameMap = new Map(categories.map((c) => [c.id, c.name]));
+    const headers = ['Date', 'Category', 'Amount', 'Currency', 'Note'];
+    const rows = transactions.map((tx) => [
+      escapeCsvField(tx.transaction_date),
+      escapeCsvField(
+        (tx.category_id && categoryNameMap.get(tx.category_id)) || 'Other'
+      ),
+      escapeCsvField(tx.amount),
+      escapeCsvField(settings.currency),
+      escapeCsvField(tx.note ?? ''),
+    ]);
+
+    const csv = [headers.join(','), ...rows.map((r) => r.join(','))].join('\n');
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `spend-tracker-transactions-${getTodayISO()}.csv`;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+  };
+
+  return (
+    <div className="space-y-6 pb-14">
+      <div>
+        <h1 className="text-xl font-bold text-slate-900 dark:text-slate-100">
+          Settings
+        </h1>
+        <p className="text-xs text-slate-500 dark:text-slate-400">
+          Customize your weekly budget, categories, and preferences
+        </p>
+      </div>
+
+      {/* Budget Configuration */}
+      <section className="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800/80 p-5 space-y-4">
+        <h2 className="text-sm font-bold text-slate-900 dark:text-slate-100">
+          Budget Configuration
+        </h2>
+
+        {budgetError && (
+          <div className="p-3 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-600 dark:text-rose-400 text-xs font-medium">
+            {budgetError}
+          </div>
+        )}
+
+        {budgetSavedMsg && (
+          <div className="p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-600 dark:text-emerald-400 text-xs font-medium flex items-center gap-1.5">
+            <Check size={14} />
+            <span>{budgetSavedMsg}</span>
+          </div>
+        )}
+
+        <form onSubmit={handleSaveBudget} className="space-y-4">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div>
+              <label
+                htmlFor="weekly-budget"
+                className="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1.5"
+              >
+                Weekly Budget Limit
+              </label>
+              <input
+                id="weekly-budget"
+                type="number"
+                min="0"
+                step="0.01"
+                value={weeklyBudget}
+                onChange={(e) => setWeeklyBudget(e.target.value)}
+                className="w-full px-3.5 py-2.5 text-sm font-semibold rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-emerald-500"
+              />
+            </div>
+
+            <div>
+              <label
+                htmlFor="week-start"
+                className="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1.5"
+              >
+                Week Start Day
+              </label>
+              <select
+                id="week-start"
+                value={weekStartDay}
+                onChange={(e) =>
+                  setWeekStartDay(Number(e.target.value) === 0 ? 0 : 1)
+                }
+                className="w-full px-3.5 py-2.5 text-sm font-semibold rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-emerald-500"
+              >
+                <option value={1}>Monday</option>
+                <option value={0}>Sunday</option>
+              </select>
+            </div>
+
+            <div>
+              <label
+                htmlFor="currency-select"
+                className="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1.5"
+              >
+                Currency Symbol
+              </label>
+              <select
+                id="currency-select"
+                value={currency}
+                onChange={(e) => setCurrency(e.target.value)}
+                className="w-full px-3.5 py-2.5 text-sm font-semibold rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-emerald-500"
+              >
+                {CURRENCY_OPTIONS.map((opt) => (
+                  <option key={opt.symbol} value={opt.symbol}>
+                    {opt.label}
+                  </option>
+                ))}
+              </select>
+            </div>
+          </div>
+
+          <button
+            type="submit"
+            disabled={budgetSaving}
+            className="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 disabled:opacity-60 text-white text-xs font-semibold transition-colors"
+          >
+            {budgetSaving ? 'Saving...' : 'Save Budget Settings'}
+          </button>
+        </form>
+      </section>
+
+      {/* Custom Categories Manager */}
+      <section className="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800/80 p-5 space-y-4">
+        <div className="flex items-center justify-between gap-3">
+          <div>
+            <h2 className="text-sm font-bold text-slate-900 dark:text-slate-100">
+              Categories
+            </h2>
+            <p className="text-xs text-slate-500 dark:text-slate-400">
+              Color-and-icon-coded spending categories
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={openAddCategory}
+            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 hover:bg-emerald-500/25 border border-emerald-500/25 text-xs font-semibold transition-colors"
+          >
+            <Plus size={15} />
+            <span>Add Category</span>
+          </button>
+        </div>
+
+        {catError && (
+          <div className="p-3 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-600 dark:text-rose-400 text-xs font-medium">
+            {catError}
+          </div>
+        )}
+
+        {catFormOpen && (
+          <form
+            onSubmit={handleSaveCategory}
+            className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 space-y-4"
+          >
+            <div className="flex items-center justify-between">
+              <h3 className="text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300">
+                {editingCat ? 'Edit Category' : 'New Category'}
+              </h3>
+              <button
+                type="button"
+                onClick={() => setCatFormOpen(false)}
+                className="p-1 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
+              >
+                <X size={16} />
+              </button>
+            </div>
+
+            <div className="flex items-center gap-3">
+              <CategoryBadge icon={catIcon} color={catColor} size="lg" />
+              <div className="flex-1">
+                <label
+                  htmlFor="cat-name"
+                  className="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1"
+                >
+                  Category Name
+                </label>
+                <input
+                  id="cat-name"
+                  type="text"
+                  maxLength={32}
+                  required
+                  placeholder="e.g., Subscriptions"
+                  value={catName}
+                  onChange={(e) => setCatName(e.target.value)}
+                  className="w-full px-3 py-2 text-sm rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                />
+              </div>
+            </div>
+
+            <div>
+              <span className="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-2">
+                Icon
+              </span>
+              <IconPicker
+                value={catIcon}
+                color={catColor}
+                onChange={setCatIcon}
+              />
+            </div>
+
+            <div>
+              <span className="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-2">
+                Color
+              </span>
+              <div className="flex flex-wrap items-center gap-2">
+                {PRESET_CATEGORY_COLORS.map((hex) => (
+                  <button
+                    key={hex}
+                    type="button"
+                    aria-label={`Select color ${hex}`}
+                    onClick={() => setCatColor(hex)}
+                    className={`w-7 h-7 rounded-full border-2 transition-transform ${
+                      catColor.toUpperCase() === hex.toUpperCase()
+                        ? 'scale-110 border-slate-900 dark:border-white'
+                        : 'border-transparent'
+                    }`}
+                    style={{ backgroundColor: hex }}
+                  />
+                ))}
+
+                <div className="flex items-center gap-1.5 ml-1">
+                  <input
+                    type="color"
+                    aria-label="Custom color picker"
+                    value={
+                      /^#[0-9A-Fa-f]{6}$/.test(catColor) ? catColor : '#64748B'
+                    }
+                    onChange={(e) => setCatColor(e.target.value.toUpperCase())}
+                    className="w-7 h-7 rounded-lg cursor-pointer bg-transparent border-0 p-0"
+                  />
+                  <input
+                    type="text"
+                    aria-label="Hex color code"
+                    maxLength={7}
+                    value={catColor}
+                    onChange={(e) => setCatColor(e.target.value)}
+                    className="w-20 px-2 py-1 text-xs font-mono rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-200"
+                  />
+                </div>
+              </div>
+            </div>
+
+            <div className="flex items-center justify-end gap-2 pt-1">
+              <button
+                type="button"
+                onClick={() => setCatFormOpen(false)}
+                className="px-3.5 py-2 rounded-xl text-xs font-semibold text-slate-600 dark:text-slate-300 bg-slate-200/70 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700"
+              >
+                Cancel
+              </button>
+              <button
+                type="submit"
+                disabled={catSaving}
+                className="px-4 py-2 rounded-xl text-xs font-semibold text-white bg-emerald-600 hover:bg-emerald-500 disabled:opacity-60"
+              >
+                {catSaving
+                  ? 'Saving...'
+                  : editingCat
+                    ? 'Save Changes'
+                    : 'Create Category'}
+              </button>
+            </div>
+          </form>
+        )}
+
+        <div className="space-y-2">
+          {categories.map((cat) => (
+            <div
+              key={cat.id}
+              className="flex items-center justify-between gap-3 p-2.5 rounded-2xl border border-slate-100 dark:border-slate-800/80 bg-slate-50/50 dark:bg-slate-950/40"
+            >
+              <div className="flex items-center gap-3 min-w-0">
+                <CategoryBadge icon={cat.icon} color={cat.color} size="sm" />
+                <div className="min-w-0">
+                  <p className="text-sm font-semibold text-slate-900 dark:text-slate-100 truncate">
+                    {cat.name}
+                  </p>
+                  <p className="text-[11px] font-mono text-slate-400">
+                    {cat.color}
+                  </p>
+                </div>
+              </div>
+
+              <div className="flex items-center gap-1.5 shrink-0">
+                <button
+                  type="button"
+                  onClick={() => openEditCategory(cat)}
+                  aria-label={`Edit ${cat.name}`}
+                  className="p-2 rounded-xl text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100 hover:bg-slate-200/70 dark:hover:bg-slate-800 transition-colors"
+                >
+                  <Pencil size={15} />
+                </button>
+
+                {cat.is_default ? (
+                  <span
+                    title="Protected fallback category"
+                    className="p-2 text-slate-400 dark:text-slate-600"
+                  >
+                    <Lock size={15} />
+                  </span>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => handleDeleteCategory(cat)}
+                    aria-label={`Delete ${cat.name}`}
+                    className={`px-2.5 py-1.5 rounded-xl text-xs font-semibold flex items-center gap-1 transition-colors ${
+                      confirmDeleteCatId === cat.id
+                        ? 'bg-rose-600 text-white'
+                        : 'text-rose-500 hover:bg-rose-500/15'
+                    }`}
+                  >
+                    <Trash2 size={14} />
+                    {confirmDeleteCatId === cat.id && <span>Confirm</span>}
+                  </button>
+                )}
+              </div>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* Appearance & Data */}
+      <section className="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800/80 p-5 space-y-4">
+        <h2 className="text-sm font-bold text-slate-900 dark:text-slate-100">
+          Appearance & Data
+        </h2>
+
+        <div className="flex items-center justify-between gap-4 py-1">
+          <div>
+            <p className="text-sm font-semibold text-slate-800 dark:text-slate-200">
+              Theme Mode
+            </p>
+            <p className="text-xs text-slate-500 dark:text-slate-400">
+              Currently using {theme === 'dark' ? 'Dark' : 'Light'} mode
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={toggleTheme}
+            className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-semibold text-slate-800 dark:text-slate-200 transition-colors"
+          >
+            {theme === 'dark' ? (
+              <>
+                <Sun size={15} className="text-amber-500" />
+                <span>Switch to Light</span>
+              </>
+            ) : (
+              <>
+                <Moon size={15} className="text-indigo-500" />
+                <span>Switch to Dark</span>
+              </>
+            )}
+          </button>
+        </div>
+
+        <div className="border-t border-slate-100 dark:border-slate-800 pt-4 flex items-center justify-between gap-4">
+          <div>
+            <p className="text-sm font-semibold text-slate-800 dark:text-slate-200">
+              Export Transactions
+            </p>
+            <p className="text-xs text-slate-500 dark:text-slate-400">
+              Download all {transactions.length} transactions as a CSV file
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={handleExportCsv}
+            disabled={transactions.length === 0}
+            className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 disabled:opacity-50 text-white text-xs font-semibold transition-colors"
+          >
+            <Download size={15} />
+            <span>Export CSV</span>
+          </button>
+        </div>
+      </section>
+    </div>
+  );
+}

@@ -1,0 +1,473 @@
+import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
+import { supabase } from '../lib/supabaseClient';
+import { useAuth } from './AuthContext';
+import type {
+  Category,
+  ThemeMode,
+  Transaction,
+  TransactionInput,
+  UserSettings,
+} from '../types';
+
+const THEME_STORAGE_KEY = 'spend_tracker_theme';
+
+const DEFAULT_CATEGORIES_SEED = [
+  { name: 'Food', icon: 'utensils', color: '#F97316', is_default: false },
+  { name: 'Travel', icon: 'car', color: '#3B82F6', is_default: false },
+  { name: 'Grocery', icon: 'shopping-cart', color: '#10B981', is_default: false },
+  { name: 'Entertainment', icon: 'film', color: '#8B5CF6', is_default: false },
+  { name: 'Bills', icon: 'receipt', color: '#EF4444', is_default: false },
+  { name: 'Other', icon: 'tag', color: '#64748B', is_default: true },
+];
+
+const DEFAULT_SETTINGS: Omit<UserSettings, 'user_id'> = {
+  weekly_budget: 2000,
+  week_start_day: 1,
+  currency: '₹',
+  theme: 'dark',
+};
+
+interface SettingsContextValue {
+  settings: UserSettings;
+  categories: Category[];
+  transactions: Transaction[];
+  dataLoading: boolean;
+  dataError: string | null;
+  theme: ThemeMode;
+  toggleTheme: () => Promise<void>;
+  updateSettings: (
+    updates: Partial<Pick<UserSettings, 'weekly_budget' | 'week_start_day' | 'currency' | 'theme'>>
+  ) => Promise<{ error: string | null }>;
+  addCategory: (input: {
+    name: string;
+    icon: string;
+    color: string;
+  }) => Promise<{ error: string | null }>;
+  updateCategory: (
+    id: string,
+    input: { name: string; icon: string; color: string }
+  ) => Promise<{ error: string | null }>;
+  deleteCategory: (id: string) => Promise<{ error: string | null }>;
+  addTransaction: (input: TransactionInput) => Promise<{ error: string | null }>;
+  updateTransaction: (
+    id: string,
+    input: TransactionInput
+  ) => Promise<{ error: string | null }>;
+  deleteTransaction: (id: string) => Promise<{ error: string | null }>;
+  refreshData: () => Promise<void>;
+}
+
+const SettingsContext = createContext<SettingsContextValue | undefined>(undefined);
+
+function getInitialTheme(): ThemeMode {
+  try {
+    const stored = localStorage.getItem(THEME_STORAGE_KEY);
+    if (stored === 'light' || stored === 'dark') return stored;
+  } catch {
+    // Ignore storage errors
+  }
+  return 'dark';
+}
+
+function applyThemeToDom(mode: ThemeMode) {
+  const root = document.documentElement;
+  if (mode === 'dark') {
+    root.classList.add('dark');
+  } else {
+    root.classList.remove('dark');
+  }
+  try {
+    localStorage.setItem(THEME_STORAGE_KEY, mode);
+  } catch {
+    // Ignore storage errors
+  }
+}
+
+export function SettingsProvider({ children }: { children: React.ReactNode }) {
+  const { user } = useAuth();
+  const [theme, setTheme] = useState<ThemeMode>(() => {
+    const initial = getInitialTheme();
+    applyThemeToDom(initial);
+    return initial;
+  });
+
+  const [settings, setSettings] = useState<UserSettings>({
+    user_id: '',
+    ...DEFAULT_SETTINGS,
+    theme,
+  });
+  const [categories, setCategories] = useState<Category[]>([]);
+  const [transactions, setTransactions] = useState<Transaction[]>([]);
+  const [dataLoading, setDataLoading] = useState(false);
+  const [dataError, setDataError] = useState<string | null>(null);
+
+  const loadUserData = useCallback(async () => {
+    if (!supabase || !user) {
+      setCategories([]);
+      setTransactions([]);
+      setDataError(null);
+      setDataLoading(false);
+      return;
+    }
+
+    setDataLoading(true);
+    setDataError(null);
+
+    try {
+      // 1. Fetch or seed user_settings
+      let { data: settingsRow, error: settingsErr } = await supabase
+        .from('user_settings')
+        .select('*')
+        .eq('user_id', user.id)
+        .maybeSingle();
+
+      if (settingsErr) throw settingsErr;
+
+      if (!settingsRow) {
+        const { data: insertedSettings, error: insertSettingsErr } = await supabase
+          .from('user_settings')
+          .upsert(
+            {
+              user_id: user.id,
+              ...DEFAULT_SETTINGS,
+              theme,
+            },
+            { onConflict: 'user_id' }
+          )
+          .select('*')
+          .single();
+
+        if (insertSettingsErr) throw insertSettingsErr;
+        settingsRow = insertedSettings;
+      }
+
+      const normalizedSettings: UserSettings = {
+        user_id: settingsRow.user_id,
+        weekly_budget: Number(settingsRow.weekly_budget),
+        week_start_day: Number(settingsRow.week_start_day) === 0 ? 0 : 1,
+        currency: settingsRow.currency || '₹',
+        theme: settingsRow.theme === 'light' ? 'light' : 'dark',
+        updated_at: settingsRow.updated_at,
+      };
+      setSettings(normalizedSettings);
+      setTheme(normalizedSettings.theme);
+      applyThemeToDom(normalizedSettings.theme);
+
+      // 2. Fetch or seed default categories
+      let { data: categoryRows, error: catErr } = await supabase
+        .from('categories')
+        .select('*')
+        .eq('user_id', user.id)
+        .order('created_at', { ascending: true });
+
+      if (catErr) throw catErr;
+
+      if (!categoryRows || categoryRows.length === 0) {
+        const seedRows = DEFAULT_CATEGORIES_SEED.map((c) => ({
+          ...c,
+          user_id: user.id,
+        }));
+        const { data: seededCats, error: seedErr } = await supabase
+          .from('categories')
+          .insert(seedRows)
+          .select('*');
+
+        if (seedErr) throw seedErr;
+        categoryRows = seededCats ?? [];
+      }
+
+      setCategories(categoryRows);
+
+      // 3. Fetch transactions
+      const { data: txRows, error: txErr } = await supabase
+        .from('transactions')
+        .select('*')
+        .eq('user_id', user.id)
+        .order('transaction_date', { ascending: false })
+        .order('created_at', { ascending: false });
+
+      if (txErr) throw txErr;
+
+      setTransactions(
+        (txRows ?? []).map((tx) => ({
+          ...tx,
+          amount: Number(tx.amount),
+          note: tx.note ?? '',
+        }))
+      );
+    } catch (err) {
+      const msg =
+        err instanceof Error
+          ? err.message
+          : 'Failed to load your data. Please verify the Supabase schema is applied.';
+      setDataError(msg);
+    } finally {
+      setDataLoading(false);
+    }
+  }, [user]);
+
+  useEffect(() => {
+    loadUserData();
+  }, [loadUserData]);
+
+  const updateSettings = async (
+    updates: Partial<Pick<UserSettings, 'weekly_budget' | 'week_start_day' | 'currency' | 'theme'>>
+  ) => {
+    if (updates.theme) {
+      setTheme(updates.theme);
+      applyThemeToDom(updates.theme);
+    }
+
+    if (!supabase || !user) {
+      setSettings((prev) => ({ ...prev, ...updates }));
+      return { error: null };
+    }
+
+    const payload = {
+      user_id: user.id,
+      weekly_budget: updates.weekly_budget ?? settings.weekly_budget,
+      week_start_day: updates.week_start_day ?? settings.week_start_day,
+      currency: updates.currency ?? settings.currency,
+      theme: updates.theme ?? settings.theme,
+      updated_at: new Date().toISOString(),
+    };
+
+    const { data, error } = await supabase
+      .from('user_settings')
+      .upsert(payload, { onConflict: 'user_id' })
+      .select('*')
+      .single();
+
+    if (error) return { error: error.message };
+
+    setSettings({
+      user_id: data.user_id,
+      weekly_budget: Number(data.weekly_budget),
+      week_start_day: Number(data.week_start_day) === 0 ? 0 : 1,
+      currency: data.currency,
+      theme: data.theme === 'light' ? 'light' : 'dark',
+      updated_at: data.updated_at,
+    });
+    return { error: null };
+  };
+
+  const toggleTheme = async () => {
+    const nextTheme: ThemeMode = theme === 'dark' ? 'light' : 'dark';
+    await updateSettings({ theme: nextTheme });
+  };
+
+  const addCategory = async (input: { name: string; icon: string; color: string }) => {
+    if (!supabase || !user) return { error: 'Not authenticated.' };
+
+    const { data, error } = await supabase
+      .from('categories')
+      .insert({
+        user_id: user.id,
+        name: input.name.trim(),
+        icon: input.icon,
+        color: input.color,
+        is_default: false,
+      })
+      .select('*')
+      .single();
+
+    if (error) return { error: error.message };
+    setCategories((prev) => [...prev, data]);
+    return { error: null };
+  };
+
+  const updateCategory = async (
+    id: string,
+    input: { name: string; icon: string; color: string }
+  ) => {
+    if (!supabase || !user) return { error: 'Not authenticated.' };
+
+    const { data, error } = await supabase
+      .from('categories')
+      .update({
+        name: input.name.trim(),
+        icon: input.icon,
+        color: input.color,
+      })
+      .eq('id', id)
+      .eq('user_id', user.id)
+      .select('*')
+      .single();
+
+    if (error) return { error: error.message };
+    setCategories((prev) => prev.map((c) => (c.id === id ? data : c)));
+    return { error: null };
+  };
+
+  const deleteCategory = async (id: string) => {
+    if (!supabase || !user) return { error: 'Not authenticated.' };
+
+    const target = categories.find((c) => c.id === id);
+    if (!target) return { error: 'Category not found.' };
+    if (target.is_default) {
+      return { error: 'The default fallback category cannot be deleted.' };
+    }
+
+    // Find fallback "Other" category (prefer is_default, then name 'Other')
+    const existingFallback =
+      categories.find((c) => c.is_default && c.id !== id) ??
+      categories.find((c) => c.name.toLowerCase() === 'other' && c.id !== id);
+
+    let fallbackId = existingFallback?.id;
+
+    // Ensure a fallback exists before deleting
+    if (!fallbackId) {
+      const { data: createdOther, error: createErr } = await supabase
+        .from('categories')
+        .insert({
+          user_id: user.id,
+          name: 'Other',
+          icon: 'tag',
+          color: '#64748B',
+          is_default: true,
+        })
+        .select('*')
+        .single();
+      if (createErr || !createdOther) {
+        return { error: createErr?.message ?? 'Failed to create fallback category.' };
+      }
+      fallbackId = String(createdOther.id);
+      setCategories((prev) => [...prev, createdOther as Category]);
+    }
+
+    // Reassign existing transactions to fallback "Other"
+    const { error: reassignErr } = await supabase
+      .from('transactions')
+      .update({ category_id: fallbackId })
+      .eq('user_id', user.id)
+      .eq('category_id', id);
+
+    if (reassignErr) return { error: reassignErr.message };
+
+    const { error: delErr } = await supabase
+      .from('categories')
+      .delete()
+      .eq('id', id)
+      .eq('user_id', user.id);
+
+    if (delErr) return { error: delErr.message };
+
+    setTransactions((prev) =>
+      prev.map((tx) =>
+        tx.category_id === id ? { ...tx, category_id: fallbackId } : tx
+      )
+    );
+    setCategories((prev) => prev.filter((c) => c.id !== id));
+    return { error: null };
+  };
+
+  const addTransaction = async (input: TransactionInput) => {
+    if (!supabase || !user) return { error: 'Not authenticated.' };
+
+    const { data, error } = await supabase
+      .from('transactions')
+      .insert({
+        user_id: user.id,
+        category_id: input.category_id,
+        amount: input.amount,
+        note: input.note.trim(),
+        transaction_date: input.transaction_date,
+      })
+      .select('*')
+      .single();
+
+    if (error) return { error: error.message };
+
+    const normalized: Transaction = {
+      ...data,
+      amount: Number(data.amount),
+      note: data.note ?? '',
+    };
+
+    setTransactions((prev) =>
+      [normalized, ...prev].sort((a, b) =>
+        b.transaction_date.localeCompare(a.transaction_date)
+      )
+    );
+    return { error: null };
+  };
+
+  const updateTransaction = async (id: string, input: TransactionInput) => {
+    if (!supabase || !user) return { error: 'Not authenticated.' };
+
+    const { data, error } = await supabase
+      .from('transactions')
+      .update({
+        category_id: input.category_id,
+        amount: input.amount,
+        note: input.note.trim(),
+        transaction_date: input.transaction_date,
+      })
+      .eq('id', id)
+      .eq('user_id', user.id)
+      .select('*')
+      .single();
+
+    if (error) return { error: error.message };
+
+    const normalized: Transaction = {
+      ...data,
+      amount: Number(data.amount),
+      note: data.note ?? '',
+    };
+
+    setTransactions((prev) =>
+      prev
+        .map((tx) => (tx.id === id ? normalized : tx))
+        .sort((a, b) => b.transaction_date.localeCompare(a.transaction_date))
+    );
+    return { error: null };
+  };
+
+  const deleteTransaction = async (id: string) => {
+    if (!supabase || !user) return { error: 'Not authenticated.' };
+
+    const { error } = await supabase
+      .from('transactions')
+      .delete()
+      .eq('id', id)
+      .eq('user_id', user.id);
+
+    if (error) return { error: error.message };
+
+    setTransactions((prev) => prev.filter((tx) => tx.id !== id));
+    return { error: null };
+  };
+
+  return (
+    <SettingsContext.Provider
+      value={{
+        settings,
+        categories,
+        transactions,
+        dataLoading,
+        dataError,
+        theme,
+        toggleTheme,
+        updateSettings,
+        addCategory,
+        updateCategory,
+        deleteCategory,
+        addTransaction,
+        updateTransaction,
+        deleteTransaction,
+        refreshData: loadUserData,
+      }}
+    >
+      {children}
+    </SettingsContext.Provider>
+  );
+}
+
+export function useSettings(): SettingsContextValue {
+  const ctx = useContext(SettingsContext);
+  if (!ctx) {
+    throw new Error('useSettings must be used within a SettingsProvider');
+  }
+  return ctx;
+}

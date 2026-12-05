@@ -1,0 +1,244 @@
+import { useMemo, useState } from 'react';
+import { ArrowRight, Plus, ShieldCheck, AlertTriangle } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { TransactionItem } from '../components/transactions/TransactionItem';
+import { TransactionModal } from '../components/transactions/TransactionModal';
+import { useSettings } from '../context/SettingsContext';
+import { formatCurrency, getWeekBounds } from '../lib/dateUtils';
+import type { Category, Transaction } from '../types';
+
+export function HomePage() {
+  const { settings, categories, transactions, dataLoading, dataError } =
+    useSettings();
+  const [modalOpen, setModalOpen] = useState(false);
+  const [editingTx, setEditingTx] = useState<Transaction | null>(null);
+
+  const categoryMap = useMemo(() => {
+    const map = new Map<string, Category>();
+    categories.forEach((c) => map.set(c.id, c));
+    return map;
+  }, [categories]);
+
+  const weekStats = useMemo(() => {
+    const bounds = getWeekBounds(new Date(), settings.week_start_day);
+    const weeklySpent = transactions
+      .filter(
+        (tx) =>
+          tx.transaction_date >= bounds.startISO &&
+          tx.transaction_date <= bounds.endISO
+      )
+      .reduce((sum, tx) => sum + tx.amount, 0);
+
+    const budget = Math.max(0, settings.weekly_budget);
+    const remaining = budget - weeklySpent;
+    const usagePercent = budget > 0 ? (weeklySpent / budget) * 100 : 100;
+    const safePerDay =
+      remaining > 0 ? remaining / bounds.daysLeftInclusive : 0;
+
+    return {
+      bounds,
+      weeklySpent,
+      budget,
+      remaining,
+      usagePercent,
+      safePerDay,
+    };
+  }, [transactions, settings.weekly_budget, settings.week_start_day]);
+
+  const recentTransactions = useMemo(
+    () => transactions.slice(0, 7),
+    [transactions]
+  );
+
+  const progressBarColor =
+    weekStats.usagePercent < 70
+      ? 'bg-emerald-500'
+      : weekStats.usagePercent <= 90
+        ? 'bg-amber-500'
+        : 'bg-rose-500';
+
+  const statusTextColor =
+    weekStats.usagePercent < 70
+      ? 'text-emerald-600 dark:text-emerald-400'
+      : weekStats.usagePercent <= 90
+        ? 'text-amber-600 dark:text-amber-400'
+        : 'text-rose-600 dark:text-rose-400';
+
+  const handleOpenAdd = () => {
+    setEditingTx(null);
+    setModalOpen(true);
+  };
+
+  const handleOpenEdit = (tx: Transaction) => {
+    setEditingTx(tx);
+    setModalOpen(true);
+  };
+
+  return (
+    <div className="space-y-6 pb-24">
+      {dataError && (
+        <div className="p-4 rounded-2xl bg-rose-500/10 border border-rose-500/30 text-rose-600 dark:text-rose-400 text-xs font-medium flex items-start gap-2.5">
+          <AlertTriangle size={16} className="shrink-0 mt-0.5" />
+          <span>{dataError}</span>
+        </div>
+      )}
+
+      {/* Weekly Budget Card */}
+      <section className="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800/80 p-5 sm:p-6 shadow-sm space-y-5">
+        <div className="flex items-start justify-between gap-4">
+          <div>
+            <p className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+              Current Week Budget
+            </p>
+            <p className="text-xs text-slate-400 dark:text-slate-500 mt-0.5">
+              {weekStats.bounds.start.toLocaleDateString('en-US', {
+                month: 'short',
+                day: 'numeric',
+              })}{' '}
+              –{' '}
+              {weekStats.bounds.end.toLocaleDateString('en-US', {
+                month: 'short',
+                day: 'numeric',
+              })}
+            </p>
+          </div>
+          <span
+            className={`px-2.5 py-1 rounded-full text-xs font-bold tabular-nums bg-slate-100 dark:bg-slate-800 ${statusTextColor}`}
+          >
+            {Math.round(weekStats.usagePercent)}% used
+          </span>
+        </div>
+
+        {/* Remaining Balance */}
+        <div>
+          <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
+            {weekStats.remaining >= 0 ? 'Remaining Balance' : 'Over Budget By'}
+          </p>
+          <p
+            className={`text-3xl sm:text-4xl font-extrabold tracking-tight tabular-nums mt-0.5 ${
+              weekStats.remaining >= 0
+                ? 'text-slate-900 dark:text-slate-100'
+                : 'text-rose-500'
+            }`}
+          >
+            {formatCurrency(Math.abs(weekStats.remaining), settings.currency)}
+          </p>
+        </div>
+
+        {/* Dynamic Progress Bar */}
+        <div className="space-y-2">
+          <div className="h-3 w-full rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
+            <div
+              className={`h-full rounded-full transition-all duration-500 ${progressBarColor}`}
+              style={{
+                width: `${Math.min(100, Math.max(0, weekStats.usagePercent))}%`,
+              }}
+            />
+          </div>
+
+          <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 tabular-nums">
+            <span>
+              Spent:{' '}
+              <strong className="text-slate-800 dark:text-slate-200">
+                {formatCurrency(weekStats.weeklySpent, settings.currency)}
+              </strong>
+            </span>
+            <span>
+              Limit:{' '}
+              <strong className="text-slate-800 dark:text-slate-200">
+                {formatCurrency(weekStats.budget, settings.currency)}
+              </strong>
+            </span>
+          </div>
+        </div>
+
+        {/* Safe to spend per day */}
+        <div className="flex items-center justify-between gap-3 px-4 py-3 rounded-2xl bg-slate-50 dark:bg-slate-950/70 border border-slate-200/70 dark:border-slate-800/80">
+          <div className="flex items-center gap-2.5">
+            <ShieldCheck size={18} className={statusTextColor} />
+            <div>
+              <p className="text-xs font-semibold text-slate-700 dark:text-slate-300">
+                Safe to spend per day
+              </p>
+              <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                {weekStats.bounds.daysLeftInclusive}{' '}
+                {weekStats.bounds.daysLeftInclusive === 1 ? 'day' : 'days'} left
+                this week
+              </p>
+            </div>
+          </div>
+          <span className={`text-base font-bold tabular-nums ${statusTextColor}`}>
+            {formatCurrency(weekStats.safePerDay, settings.currency)}
+          </span>
+        </div>
+      </section>
+
+      {/* Recent Transactions */}
+      <section className="space-y-3">
+        <div className="flex items-center justify-between px-1">
+          <h2 className="text-sm font-bold text-slate-900 dark:text-slate-100">
+            Recent Transactions
+          </h2>
+          <Link
+            to="/transactions"
+            className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-600 dark:text-emerald-400 hover:underline"
+          >
+            <span>View all</span>
+            <ArrowRight size={13} />
+          </Link>
+        </div>
+
+        {dataLoading ? (
+          <div className="space-y-2.5">
+            {[1, 2, 3].map((i) => (
+              <div
+                key={i}
+                className="h-16 rounded-2xl bg-slate-200/60 dark:bg-slate-800/60 animate-pulse"
+              />
+            ))}
+          </div>
+        ) : recentTransactions.length === 0 ? (
+          <div className="rounded-3xl bg-white dark:bg-slate-900 border border-dashed border-slate-300 dark:border-slate-700 p-8 text-center space-y-2">
+            <p className="text-sm font-semibold text-slate-700 dark:text-slate-300">
+              No transactions yet
+            </p>
+            <p className="text-xs text-slate-500 dark:text-slate-400">
+              Tap the <strong className="text-emerald-500">+</strong> button
+              below to log your first expense.
+            </p>
+          </div>
+        ) : (
+          <div className="space-y-2">
+            {recentTransactions.map((tx) => (
+              <TransactionItem
+                key={tx.id}
+                transaction={tx}
+                category={
+                  tx.category_id ? categoryMap.get(tx.category_id) : undefined
+                }
+                currency={settings.currency}
+                onClick={handleOpenEdit}
+              />
+            ))}
+          </div>
+        )}
+      </section>
+
+      {/* Floating Action Button */}
+      <button
+        type="button"
+        onClick={handleOpenAdd}
+        aria-label="Add transaction"
+        className="fixed bottom-6 right-6 z-40 w-14 h-14 rounded-2xl bg-emerald-600 hover:bg-emerald-500 active:scale-95 text-white shadow-lg shadow-emerald-600/35 flex items-center justify-center transition-all"
+      >
+        <Plus size={26} strokeWidth={2.5} />
+      </button>
+
+      <TransactionModal
+        open={modalOpen}
+        editingTransaction={editingTx}
+        onClose={() => setModalOpen(false)}
+      />
+    </div>
+  );
+}
