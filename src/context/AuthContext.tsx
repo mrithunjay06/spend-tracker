@@ -2,12 +2,37 @@ import React, { createContext, useContext, useEffect, useState } from 'react';
 import type { Session, User } from '@supabase/supabase-js';
 import { isSupabaseConfigured, supabase } from '../lib/supabaseClient';
 
+const NAME_CACHE_PREFIX = 'spendpulse_display_name_';
+
+function getCachedDisplayName(userId?: string): string {
+  if (!userId) return '';
+  try {
+    return (localStorage.getItem(`${NAME_CACHE_PREFIX}${userId}`) ?? '').trim();
+  } catch {
+    return '';
+  }
+}
+
+function setCachedDisplayName(userId: string | undefined, name: string) {
+  if (!userId || !name.trim()) return;
+  try {
+    localStorage.setItem(`${NAME_CACHE_PREFIX}${userId}`, name.trim());
+  } catch {
+    // Ignore storage errors
+  }
+}
+
 export function extractDisplayName(user: User | null): string {
   if (!user) return '';
   const meta = user.user_metadata ?? {};
   const raw =
     meta.display_name ?? meta.full_name ?? meta.name ?? meta.preferred_username;
-  return typeof raw === 'string' ? raw.trim() : '';
+  const fromMeta = typeof raw === 'string' ? raw.trim() : '';
+  if (fromMeta) {
+    setCachedDisplayName(user.id, fromMeta);
+    return fromMeta;
+  }
+  return getCachedDisplayName(user.id);
 }
 
 interface AuthContextValue {
@@ -42,11 +67,22 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
     let mounted = true;
 
-    supabase.auth.getSession().then(({ data }) => {
+    supabase.auth.getSession().then(async ({ data }) => {
       if (!mounted) return;
-      setSession(data.session ?? null);
-      setUser(data.session?.user ?? null);
-      setLoading(false);
+      const currentSession = data.session ?? null;
+      setSession(currentSession);
+      setUser(currentSession?.user ?? null);
+
+      if (currentSession && supabase) {
+        const { data: userData } = await supabase.auth.getUser();
+        if (mounted && userData.user) {
+          setUser(userData.user);
+        }
+      }
+
+      if (mounted) {
+        setLoading(false);
+      }
     });
 
     const {
@@ -54,7 +90,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     } = supabase.auth.onAuthStateChange((_event, nextSession) => {
       if (!mounted) return;
       setSession(nextSession);
-      setUser(nextSession?.user ?? null);
+      if (nextSession?.user) {
+        setUser(nextSession.user);
+      } else {
+        setUser(null);
+      }
       setLoading(false);
     });
 
@@ -66,8 +106,17 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   const signIn = async (email: string, password: string) => {
     if (!supabase) return { error: 'Supabase is not configured.' };
-    const { error } = await supabase.auth.signInWithPassword({ email, password });
-    return { error: error ? error.message : null };
+    const { data, error } = await supabase.auth.signInWithPassword({
+      email,
+      password,
+    });
+    if (error) return { error: error.message };
+    if (data.session) setSession(data.session);
+    if (data.user) {
+      setUser(data.user);
+      extractDisplayName(data.user);
+    }
+    return { error: null };
   };
 
   const signUp = async (
@@ -92,6 +141,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     if (error) {
       return { error: error.message, needsConfirmation: false };
     }
+    if (data.user?.id && cleanName) {
+      setCachedDisplayName(data.user.id, cleanName);
+    }
     const needsConfirmation = Boolean(data.user && !data.session);
     return { error: null, needsConfirmation };
   };
@@ -100,6 +152,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     if (!supabase) return { error: 'Supabase is not configured.' };
     const cleanName = name.trim();
     if (!cleanName) return { error: 'Please enter a username.' };
+
     const { data, error } = await supabase.auth.updateUser({
       data: {
         display_name: cleanName,
@@ -107,7 +160,17 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       },
     });
     if (error) return { error: error.message };
-    if (data.user) setUser(data.user);
+
+    const updatedUser = data.user ?? user;
+    if (updatedUser) {
+      setCachedDisplayName(updatedUser.id, cleanName);
+      setUser(updatedUser);
+    }
+
+    const { data: refreshed } = await supabase.auth.refreshSession();
+    if (refreshed.session) setSession(refreshed.session);
+    if (refreshed.user) setUser(refreshed.user);
+
     return { error: null };
   };
 
