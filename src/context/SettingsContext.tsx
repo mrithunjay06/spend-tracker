@@ -26,6 +26,7 @@ function normalizeTransaction(row: any): Transaction {
 }
 
 const THEME_STORAGE_KEY = 'spend_tracker_theme';
+const AMOLED_STORAGE_KEY = 'spend_tracker_amoled';
 
 const DEFAULT_CATEGORIES_SEED = [
   { name: 'Food', icon: 'utensils', color: '#F97316', is_default: false },
@@ -50,7 +51,9 @@ interface SettingsContextValue {
   dataLoading: boolean;
   dataError: string | null;
   theme: ThemeMode;
+  amoledMode: boolean;
   setThemeMode: (mode: ThemeMode) => Promise<void>;
+  setAmoledMode: (enabled: boolean) => void;
   toggleTheme: () => Promise<void>;
   updateSettings: (
     updates: Partial<Pick<UserSettings, 'weekly_budget' | 'week_start_day' | 'currency' | 'theme'>>
@@ -94,6 +97,14 @@ function getInitialTheme(): ThemeMode {
   return 'dark';
 }
 
+function getInitialAmoled(): boolean {
+  try {
+    return localStorage.getItem(AMOLED_STORAGE_KEY) === 'true';
+  } catch {
+    return false;
+  }
+}
+
 function resolveDarkMode(mode: ThemeMode): boolean {
   if (mode === 'dark') return true;
   if (mode === 'light') return false;
@@ -103,15 +114,33 @@ function resolveDarkMode(mode: ThemeMode): boolean {
   );
 }
 
-function applyThemeToDom(mode: ThemeMode) {
+function applyThemeToDom(mode: ThemeMode, amoled: boolean) {
   const root = document.documentElement;
-  if (resolveDarkMode(mode)) {
+  const isDark = resolveDarkMode(mode);
+
+  if (isDark) {
     root.classList.add('dark');
   } else {
     root.classList.remove('dark');
   }
+
+  if (isDark && amoled) {
+    root.classList.add('amoled');
+  } else {
+    root.classList.remove('amoled');
+  }
+
+  const metaTheme = document.querySelector('meta[name="theme-color"]');
+  if (metaTheme) {
+    metaTheme.setAttribute(
+      'content',
+      isDark ? (amoled ? '#000000' : '#0f172a') : '#f8fafc'
+    );
+  }
+
   try {
     localStorage.setItem(THEME_STORAGE_KEY, mode);
+    localStorage.setItem(AMOLED_STORAGE_KEY, String(amoled));
   } catch {
     // Ignore storage errors
   }
@@ -119,11 +148,14 @@ function applyThemeToDom(mode: ThemeMode) {
 
 export function SettingsProvider({ children }: { children: React.ReactNode }) {
   const { user } = useAuth();
-  const [theme, setTheme] = useState<ThemeMode>(() => {
-    const initial = getInitialTheme();
-    applyThemeToDom(initial);
-    return initial;
-  });
+  const [amoledMode, setAmoledState] = useState<boolean>(() =>
+    getInitialAmoled()
+  );
+  const [theme, setTheme] = useState<ThemeMode>(() => getInitialTheme());
+
+  useEffect(() => {
+    applyThemeToDom(theme, amoledMode);
+  }, [theme, amoledMode]);
 
   const [settings, setSettings] = useState<UserSettings>({
     user_id: '',
@@ -185,7 +217,6 @@ export function SettingsProvider({ children }: { children: React.ReactNode }) {
       };
       setSettings(normalizedSettings);
       setTheme(normalizedSettings.theme);
-      applyThemeToDom(normalizedSettings.theme);
 
       // 2. Fetch or seed default categories
       let { data: categoryRows, error: catErr } = await supabase
@@ -241,17 +272,16 @@ export function SettingsProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     if (theme !== 'system') return;
     const media = window.matchMedia('(prefers-color-scheme: dark)');
-    const handleChange = () => applyThemeToDom('system');
+    const handleChange = () => applyThemeToDom('system', amoledMode);
     media.addEventListener('change', handleChange);
     return () => media.removeEventListener('change', handleChange);
-  }, [theme]);
+  }, [theme, amoledMode]);
 
   const updateSettings = async (
     updates: Partial<Pick<UserSettings, 'weekly_budget' | 'week_start_day' | 'currency' | 'theme'>>
   ) => {
     if (updates.theme) {
       setTheme(updates.theme);
-      applyThemeToDom(updates.theme);
     }
 
     if (!supabase || !user) {
@@ -289,6 +319,10 @@ export function SettingsProvider({ children }: { children: React.ReactNode }) {
 
   const setThemeMode = async (mode: ThemeMode) => {
     await updateSettings({ theme: mode });
+  };
+
+  const setAmoledMode = (enabled: boolean) => {
+    setAmoledState(enabled);
   };
 
   const toggleTheme = async () => {
@@ -484,7 +518,9 @@ export function SettingsProvider({ children }: { children: React.ReactNode }) {
         dataLoading,
         dataError,
         theme,
+        amoledMode,
         setThemeMode,
+        setAmoledMode,
         toggleTheme,
         updateSettings,
         addCategory,

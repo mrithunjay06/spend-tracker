@@ -17,3 +17,30 @@
     scrollbar-width: none;
   }
 }
+
+/* True pitch-black AMOLED theme overrides when dark + amoled are active */
+html.dark.amoled body,
+html.dark.amoled .dark\:bg-slate-950,
+html.dark.amoled .bg-slate-950 {
+  background-color: #000000 !important;
+}
+
+html.dark.amoled .dark\:bg-slate-950\/85 {
+  background-color: rgba(0, 0, 0, 0.92) !important;
+}
+
+html.dark.amoled .dark\:bg-slate-950\/70,
+html.dark.amoled .dark\:bg-slate-950\/60,
+html.dark.amoled .dark\:bg-slate-950\/40 {
+  background-color: #050507 !important;
+}
+
+html.dark.amoled .dark\:bg-slate-900,
+html.dark.amoled .dark\:bg-slate-900\/90 {
+  background-color: #0a0a0d !important;
+}
+
+html.dark.amoled .dark\:border-slate-800,
+html.dark.amoled .dark\:border-slate-800\/80 {
+  border-color: #1c1c22 !important;
+}

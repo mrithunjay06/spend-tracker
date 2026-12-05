@@ -1,17 +1,17 @@
 import React, { useEffect, useState } from 'react';
 import {
   Check,
+  ChevronRight,
   Download,
   Lock,
-  Monitor,
-  Moon,
+  Palette,
   Pencil,
   Plus,
   Smartphone,
-  Sun,
   Trash2,
   X,
 } from 'lucide-react';
+import { AppearanceModal } from '../components/settings/AppearanceModal';
 import { CategoryBadge } from '../components/ui/CategoryBadge';
 import { IconPicker } from '../components/ui/IconPicker';
 import { useSettings } from '../context/SettingsContext';
@@ -44,13 +44,14 @@ export function SettingsPage() {
     categories,
     transactions,
     theme,
-    setThemeMode,
+    amoledMode,
     updateSettings,
     addCategory,
     updateCategory,
     deleteCategory,
   } = useSettings();
   const { canInstall, isInstalled, promptInstall } = usePwaInstall();
+  const [appearanceOpen, setAppearanceOpen] = useState(false);
 
   // Budget configuration state
   const [weeklyBudget, setWeeklyBudget] = useState(
@@ -519,42 +520,31 @@ export function SettingsPage() {
           Appearance & Data
         </h2>
 
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 py-1">
-          <div>
-            <p className="text-sm font-semibold text-slate-800 dark:text-slate-200">
-              Theme Mode
-            </p>
-            <p className="text-xs text-slate-500 dark:text-slate-400">
-              Choose Light, Dark, or match your System appearance
-            </p>
+        <button
+          type="button"
+          onClick={() => setAppearanceOpen(true)}
+          className="w-full flex items-center justify-between gap-4 p-3 -mx-1 rounded-2xl hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors text-left"
+        >
+          <div className="flex items-center gap-3">
+            <div className="w-9 h-9 rounded-xl bg-emerald-500/15 border border-emerald-500/25 flex items-center justify-center text-emerald-500 shrink-0">
+              <Palette size={18} />
+            </div>
+            <div>
+              <p className="text-sm font-semibold text-slate-800 dark:text-slate-200">
+                Select Theme
+              </p>
+              <p className="text-xs text-slate-500 dark:text-slate-400">
+                {theme === 'system'
+                  ? 'Set by System'
+                  : theme === 'dark'
+                    ? 'Dark'
+                    : 'Light'}
+                {amoledMode ? ' · AMOLED Mode' : ''}
+              </p>
+            </div>
           </div>
-          <div className="inline-flex p-1 rounded-xl bg-slate-100 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 self-start sm:self-auto">
-            {(
-              [
-                { id: 'light', label: 'Light', icon: Sun },
-                { id: 'dark', label: 'Dark', icon: Moon },
-                { id: 'system', label: 'System', icon: Monitor },
-              ] as const
-            ).map(({ id, label, icon: Icon }) => {
-              const active = theme === id;
-              return (
-                <button
-                  key={id}
-                  type="button"
-                  onClick={() => setThemeMode(id)}
-                  className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
-                    active
-                      ? 'bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 shadow-sm'
-                      : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
-                  }`}
-                >
-                  <Icon size={14} />
-                  <span>{label}</span>
-                </button>
-              );
-            })}
-          </div>
-        </div>
+          <ChevronRight size={18} className="text-slate-400 shrink-0" />
+        </button>
 
         <div className="border-t border-slate-100 dark:border-slate-800 pt-4 flex items-center justify-between gap-4">
           <div>
@@ -601,6 +591,11 @@ export function SettingsPage() {
           )}
         </div>
       </section>
+
+      <AppearanceModal
+        open={appearanceOpen}
+        onClose={() => setAppearanceOpen(false)}
+      />
     </div>
   );
 }
