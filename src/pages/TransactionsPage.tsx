@@ -310,10 +310,10 @@ export function TransactionsPage() {
           setEditingTx(null);
           setModalOpen(true);
         }}
-        aria-label="Add transaction"
-        className="fixed bottom-6 right-6 z-40 w-14 h-14 rounded-2xl bg-emerald-600 hover:bg-emerald-500 active:scale-95 text-white shadow-lg shadow-emerald-600/35 flex items-center justify-center transition-all"
+        className="fixed bottom-6 right-6 z-40 px-4 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 active:scale-95 text-white shadow-lg shadow-emerald-600/35 flex items-center gap-2 text-sm font-semibold transition-all"
       >
-        <Plus size={26} strokeWidth={2.5} />
+        <Plus size={18} strokeWidth={2.5} />
+        <span>Add Transaction</span>
       </button>
 
       <TransactionModal

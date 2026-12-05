@@ -3,6 +3,7 @@ import {
   Check,
   Download,
   Lock,
+  Monitor,
   Moon,
   Pencil,
   Plus,
@@ -43,7 +44,7 @@ export function SettingsPage() {
     categories,
     transactions,
     theme,
-    toggleTheme,
+    setThemeMode,
     updateSettings,
     addCategory,
     updateCategory,
@@ -516,32 +517,41 @@ export function SettingsPage() {
           Appearance & Data
         </h2>
 
-        <div className="flex items-center justify-between gap-4 py-1">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 py-1">
           <div>
             <p className="text-sm font-semibold text-slate-800 dark:text-slate-200">
               Theme Mode
             </p>
             <p className="text-xs text-slate-500 dark:text-slate-400">
-              Currently using {theme === 'dark' ? 'Dark' : 'Light'} mode
+              Choose Light, Dark, or match your System appearance
             </p>
           </div>
-          <button
-            type="button"
-            onClick={toggleTheme}
-            className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-semibold text-slate-800 dark:text-slate-200 transition-colors"
-          >
-            {theme === 'dark' ? (
-              <>
-                <Sun size={15} className="text-amber-500" />
-                <span>Switch to Light</span>
-              </>
-            ) : (
-              <>
-                <Moon size={15} className="text-indigo-500" />
-                <span>Switch to Dark</span>
-              </>
-            )}
-          </button>
+          <div className="inline-flex p-1 rounded-xl bg-slate-100 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 self-start sm:self-auto">
+            {(
+              [
+                { id: 'light', label: 'Light', icon: Sun },
+                { id: 'dark', label: 'Dark', icon: Moon },
+                { id: 'system', label: 'System', icon: Monitor },
+              ] as const
+            ).map(({ id, label, icon: Icon }) => {
+              const active = theme === id;
+              return (
+                <button
+                  key={id}
+                  type="button"
+                  onClick={() => setThemeMode(id)}
+                  className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
+                    active
+                      ? 'bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 shadow-sm'
+                      : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
+                  }`}
+                >
+                  <Icon size={14} />
+                  <span>{label}</span>
+                </button>
+              );
+            })}
+          </div>
         </div>
 
         <div className="border-t border-slate-100 dark:border-slate-800 pt-4 flex items-center justify-between gap-4">

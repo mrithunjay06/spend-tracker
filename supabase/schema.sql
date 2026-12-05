@@ -12,9 +12,17 @@ CREATE TABLE IF NOT EXISTS public.user_settings (
   weekly_budget numeric(10,2) NOT NULL DEFAULT 2000.00,
   week_start_day smallint NOT NULL DEFAULT 1 CHECK (week_start_day IN (0, 1)),
   currency text NOT NULL DEFAULT '₹',
-  theme text NOT NULL DEFAULT 'dark' CHECK (theme IN ('light', 'dark')),
+  theme text NOT NULL DEFAULT 'dark' CHECK (theme IN ('light', 'dark', 'system')),
   updated_at timestamptz DEFAULT now()
 );
+
+-- Safe migration if user_settings already existed with only light/dark
+ALTER TABLE public.user_settings
+  DROP CONSTRAINT IF EXISTS user_settings_theme_check;
+
+ALTER TABLE public.user_settings
+  ADD CONSTRAINT user_settings_theme_check
+  CHECK (theme IN ('light', 'dark', 'system'));
 
 -- ============================================================================
 -- Table 2: categories

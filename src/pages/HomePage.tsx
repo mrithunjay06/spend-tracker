@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { ArrowRight, Plus, ShieldCheck, AlertTriangle } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import { ActivityChart } from '../components/analysis/ActivityChart';
 import { TransactionItem } from '../components/transactions/TransactionItem';
 import { TransactionModal } from '../components/transactions/TransactionModal';
 import { useSettings } from '../context/SettingsContext';
@@ -35,6 +36,13 @@ export function HomePage() {
     const safePerDay =
       remaining > 0 ? remaining / bounds.daysLeftInclusive : 0;
 
+    const activityPoints = bounds.days.map((d) => ({
+      label: d.label,
+      amount: transactions
+        .filter((tx) => tx.transaction_date === d.iso)
+        .reduce((sum, tx) => sum + tx.amount, 0),
+    }));
+
     return {
       bounds,
       weeklySpent,
@@ -42,6 +50,7 @@ export function HomePage() {
       remaining,
       usagePercent,
       safePerDay,
+      activityPoints,
     };
   }, [transactions, settings.weekly_budget, settings.week_start_day]);
 
@@ -222,8 +231,8 @@ export function HomePage() {
               No transactions yet
             </p>
             <p className="text-xs text-slate-500 dark:text-slate-400">
-              Tap the <strong className="text-emerald-500">+</strong> button
-              below to log your first expense.
+              Tap the <strong className="text-emerald-500">+ Add Transaction</strong>{' '}
+              button below to log your first expense.
             </p>
           </div>
         ) : (
@@ -243,14 +252,23 @@ export function HomePage() {
         )}
       </section>
 
+      {/* Current Week Spending Bar Graph */}
+      <section>
+        <ActivityChart
+          data={weekStats.activityPoints}
+          currency={settings.currency}
+          title="Current Week Spending"
+        />
+      </section>
+
       {/* Floating Action Button */}
       <button
         type="button"
         onClick={handleOpenAdd}
-        aria-label="Add transaction"
-        className="fixed bottom-6 right-6 z-40 w-14 h-14 rounded-2xl bg-emerald-600 hover:bg-emerald-500 active:scale-95 text-white shadow-lg shadow-emerald-600/35 flex items-center justify-center transition-all"
+        className="fixed bottom-6 right-6 z-40 px-4 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 active:scale-95 text-white shadow-lg shadow-emerald-600/35 flex items-center gap-2 text-sm font-semibold transition-all"
       >
-        <Plus size={26} strokeWidth={2.5} />
+        <Plus size={18} strokeWidth={2.5} />
+        <span>Add Transaction</span>
       </button>
 
       <TransactionModal

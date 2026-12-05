@@ -49,6 +49,7 @@ interface SettingsContextValue {
   dataLoading: boolean;
   dataError: string | null;
   theme: ThemeMode;
+  setThemeMode: (mode: ThemeMode) => Promise<void>;
   toggleTheme: () => Promise<void>;
   updateSettings: (
     updates: Partial<Pick<UserSettings, 'weekly_budget' | 'week_start_day' | 'currency' | 'theme'>>
@@ -74,19 +75,36 @@ interface SettingsContextValue {
 
 const SettingsContext = createContext<SettingsContextValue | undefined>(undefined);
 
+function normalizeTheme(value: unknown): ThemeMode {
+  return value === 'light' || value === 'dark' || value === 'system'
+    ? value
+    : 'dark';
+}
+
 function getInitialTheme(): ThemeMode {
   try {
     const stored = localStorage.getItem(THEME_STORAGE_KEY);
-    if (stored === 'light' || stored === 'dark') return stored;
+    if (stored === 'light' || stored === 'dark' || stored === 'system') {
+      return stored;
+    }
   } catch {
     // Ignore storage errors
   }
   return 'dark';
 }
 
+function resolveDarkMode(mode: ThemeMode): boolean {
+  if (mode === 'dark') return true;
+  if (mode === 'light') return false;
+  return (
+    typeof window !== 'undefined' &&
+    window.matchMedia('(prefers-color-scheme: dark)').matches
+  );
+}
+
 function applyThemeToDom(mode: ThemeMode) {
   const root = document.documentElement;
-  if (mode === 'dark') {
+  if (resolveDarkMode(mode)) {
     root.classList.add('dark');
   } else {
     root.classList.remove('dark');
@@ -161,7 +179,7 @@ export function SettingsProvider({ children }: { children: React.ReactNode }) {
         weekly_budget: Number(settingsRow.weekly_budget),
         week_start_day: Number(settingsRow.week_start_day) === 0 ? 0 : 1,
         currency: settingsRow.currency || '₹',
-        theme: settingsRow.theme === 'light' ? 'light' : 'dark',
+        theme: normalizeTheme(settingsRow.theme),
         updated_at: settingsRow.updated_at,
       };
       setSettings(normalizedSettings);
@@ -219,6 +237,14 @@ export function SettingsProvider({ children }: { children: React.ReactNode }) {
     loadUserData();
   }, [loadUserData]);
 
+  useEffect(() => {
+    if (theme !== 'system') return;
+    const media = window.matchMedia('(prefers-color-scheme: dark)');
+    const handleChange = () => applyThemeToDom('system');
+    media.addEventListener('change', handleChange);
+    return () => media.removeEventListener('change', handleChange);
+  }, [theme]);
+
   const updateSettings = async (
     updates: Partial<Pick<UserSettings, 'weekly_budget' | 'week_start_day' | 'currency' | 'theme'>>
   ) => {
@@ -254,10 +280,14 @@ export function SettingsProvider({ children }: { children: React.ReactNode }) {
       weekly_budget: Number(data.weekly_budget),
       week_start_day: Number(data.week_start_day) === 0 ? 0 : 1,
       currency: data.currency,
-      theme: data.theme === 'light' ? 'light' : 'dark',
+      theme: normalizeTheme(data.theme),
       updated_at: data.updated_at,
     });
     return { error: null };
+  };
+
+  const setThemeMode = async (mode: ThemeMode) => {
+    await updateSettings({ theme: mode });
   };
 
   const toggleTheme = async () => {
@@ -451,6 +481,7 @@ export function SettingsProvider({ children }: { children: React.ReactNode }) {
         dataLoading,
         dataError,
         theme,
+        setThemeMode,
         toggleTheme,
         updateSettings,
         addCategory,

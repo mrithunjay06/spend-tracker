@@ -36,7 +36,7 @@ export function SideDrawer({ open, onClose }: SideDrawerProps) {
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex justify-end">
+    <div className="fixed inset-0 z-50 flex justify-start">
       {/* Backdrop */}
       <div
         className="fixed inset-0 bg-slate-950/60 backdrop-blur-sm transition-opacity"
@@ -47,7 +47,7 @@ export function SideDrawer({ open, onClose }: SideDrawerProps) {
       {/* Drawer panel */}
       <aside
         aria-label="Main navigation"
-        className="relative z-10 w-72 max-w-[85vw] h-full bg-white dark:bg-slate-900 border-l border-slate-200 dark:border-slate-800 shadow-2xl flex flex-col justify-between"
+        className="relative z-10 w-72 max-w-[85vw] h-full bg-white dark:bg-slate-900 border-r border-slate-200 dark:border-slate-800 shadow-2xl flex flex-col justify-between"
       >
         <div>
           <div className="h-14 px-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
