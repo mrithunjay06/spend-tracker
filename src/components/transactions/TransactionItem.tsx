@@ -26,6 +26,8 @@ export function TransactionItem({
     subtitleParts.push(formatShortDate(transaction.transaction_date));
   }
 
+  const mode = transaction.payment_mode || 'UPI';
+
   return (
     <button
       type="button"
@@ -38,11 +40,14 @@ export function TransactionItem({
           <p className="text-sm font-semibold text-slate-900 dark:text-slate-100 truncate">
             {title}
           </p>
-          {subtitleParts.length > 0 && (
-            <p className="text-xs text-slate-500 dark:text-slate-400 truncate mt-0.5">
-              {subtitleParts.join(' · ')}
-            </p>
-          )}
+          <div className="flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400 mt-0.5 truncate">
+            {subtitleParts.length > 0 && (
+              <span className="truncate">{subtitleParts.join(' · ')}</span>
+            )}
+            <span className="px-1.5 py-0.5 rounded-md text-[10px] font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 shrink-0">
+              {mode}
+            </span>
+          </div>
         </div>
       </div>
 

@@ -1,9 +1,9 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Trash2, X } from 'lucide-react';
+import { Banknote, CreditCard, Smartphone, Trash2, X } from 'lucide-react';
 import { useSettings } from '../../context/SettingsContext';
 import { getTodayISO } from '../../lib/dateUtils';
 import { getCategoryIcon } from '../../lib/icons';
-import type { Transaction } from '../../types';
+import { PAYMENT_MODES, type PaymentMode, type Transaction } from '../../types';
 
 interface TransactionModalProps {
   open: boolean;
@@ -26,6 +26,7 @@ export function TransactionModal({
 
   const [amount, setAmount] = useState('');
   const [categoryId, setCategoryId] = useState<string>('');
+  const [paymentMode, setPaymentMode] = useState<PaymentMode>('UPI');
   const [note, setNote] = useState('');
   const [date, setDate] = useState(getTodayISO());
   const [saving, setSaving] = useState(false);
@@ -44,11 +45,13 @@ export function TransactionModal({
       setCategoryId(
         editingTransaction.category_id ?? categories[0]?.id ?? ''
       );
+      setPaymentMode(editingTransaction.payment_mode ?? 'UPI');
       setNote(editingTransaction.note ?? '');
       setDate(editingTransaction.transaction_date);
     } else {
       setAmount('');
       setCategoryId(categories[0]?.id ?? '');
+      setPaymentMode('UPI');
       setNote('');
       setDate(getTodayISO());
     }
@@ -82,6 +85,7 @@ export function TransactionModal({
       amount: Math.round(parsedAmount * 100) / 100,
       category_id: categoryId || null,
       note,
+      payment_mode: paymentMode,
       transaction_date: date,
     };
 
@@ -212,6 +216,39 @@ export function TransactionModal({
                   >
                     <Icon size={15} className="shrink-0" style={{ color: cat.color }} />
                     <span className="truncate">{cat.name}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Payment Mode 3-Pill Selector */}
+          <div>
+            <span className="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">
+              Payment Mode
+            </span>
+            <div className="grid grid-cols-3 gap-2 p-1 rounded-2xl bg-slate-100 dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
+              {PAYMENT_MODES.map((mode) => {
+                const active = paymentMode === mode;
+                const ModeIcon =
+                  mode === 'UPI'
+                    ? Smartphone
+                    : mode === 'Cash'
+                      ? Banknote
+                      : CreditCard;
+                return (
+                  <button
+                    key={mode}
+                    type="button"
+                    onClick={() => setPaymentMode(mode)}
+                    className={`flex items-center justify-center gap-1.5 py-2 rounded-xl text-xs font-semibold transition-all ${
+                      active
+                        ? 'bg-emerald-600 text-white shadow-sm'
+                        : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
+                    }`}
+                  >
+                    <ModeIcon size={14} />
+                    <span>{mode}</span>
                   </button>
                 );
               })}

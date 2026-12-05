@@ -3,11 +3,26 @@ import { supabase } from '../lib/supabaseClient';
 import { useAuth } from './AuthContext';
 import type {
   Category,
+  PaymentMode,
   ThemeMode,
   Transaction,
   TransactionInput,
   UserSettings,
 } from '../types';
+
+function normalizePaymentMode(mode: unknown): PaymentMode {
+  return mode === 'Cash' || mode === 'Card' ? mode : 'UPI';
+}
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+function normalizeTransaction(row: any): Transaction {
+  return {
+    ...row,
+    amount: Number(row.amount),
+    note: row.note ?? '',
+    payment_mode: normalizePaymentMode(row.payment_mode),
+  };
+}
 
 const THEME_STORAGE_KEY = 'spend_tracker_theme';
 
@@ -188,13 +203,7 @@ export function SettingsProvider({ children }: { children: React.ReactNode }) {
 
       if (txErr) throw txErr;
 
-      setTransactions(
-        (txRows ?? []).map((tx) => ({
-          ...tx,
-          amount: Number(tx.amount),
-          note: tx.note ?? '',
-        }))
-      );
+      setTransactions((txRows ?? []).map(normalizeTransaction));
     } catch (err) {
       const msg =
         err instanceof Error
@@ -371,6 +380,7 @@ export function SettingsProvider({ children }: { children: React.ReactNode }) {
         category_id: input.category_id,
         amount: input.amount,
         note: input.note.trim(),
+        payment_mode: input.payment_mode,
         transaction_date: input.transaction_date,
       })
       .select('*')
@@ -378,11 +388,7 @@ export function SettingsProvider({ children }: { children: React.ReactNode }) {
 
     if (error) return { error: error.message };
 
-    const normalized: Transaction = {
-      ...data,
-      amount: Number(data.amount),
-      note: data.note ?? '',
-    };
+    const normalized = normalizeTransaction(data);
 
     setTransactions((prev) =>
       [normalized, ...prev].sort((a, b) =>
@@ -401,6 +407,7 @@ export function SettingsProvider({ children }: { children: React.ReactNode }) {
         category_id: input.category_id,
         amount: input.amount,
         note: input.note.trim(),
+        payment_mode: input.payment_mode,
         transaction_date: input.transaction_date,
       })
       .eq('id', id)
@@ -410,11 +417,7 @@ export function SettingsProvider({ children }: { children: React.ReactNode }) {
 
     if (error) return { error: error.message };
 
-    const normalized: Transaction = {
-      ...data,
-      amount: Number(data.amount),
-      note: data.note ?? '',
-    };
+    const normalized = normalizeTransaction(data);
 
     setTransactions((prev) =>
       prev

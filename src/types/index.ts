@@ -1,5 +1,9 @@
 export type ThemeMode = 'light' | 'dark';
 
+export type PaymentMode = 'UPI' | 'Cash' | 'Card';
+
+export const PAYMENT_MODES: PaymentMode[] = ['UPI', 'Cash', 'Card'];
+
 export interface UserSettings {
   user_id: string;
   weekly_budget: number;
@@ -25,6 +29,7 @@ export interface Transaction {
   category_id: string | null;
   amount: number;
   note: string;
+  payment_mode: PaymentMode;
   transaction_date: string; // YYYY-MM-DD
   created_at?: string;
 }
@@ -33,5 +38,6 @@ export interface TransactionInput {
   amount: number;
   category_id: string | null;
   note: string;
+  payment_mode: PaymentMode;
   transaction_date: string;
 }

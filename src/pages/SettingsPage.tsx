@@ -6,6 +6,7 @@ import {
   Moon,
   Pencil,
   Plus,
+  Smartphone,
   Sun,
   Trash2,
   X,
@@ -15,6 +16,7 @@ import { IconPicker } from '../components/ui/IconPicker';
 import { useSettings } from '../context/SettingsContext';
 import { getTodayISO } from '../lib/dateUtils';
 import { PRESET_CATEGORY_COLORS } from '../lib/icons';
+import { usePwaInstall } from '../lib/usePwaInstall';
 import type { Category } from '../types';
 
 const CURRENCY_OPTIONS = [
@@ -47,6 +49,7 @@ export function SettingsPage() {
     updateCategory,
     deleteCategory,
   } = useSettings();
+  const { canInstall, isInstalled, promptInstall } = usePwaInstall();
 
   // Budget configuration state
   const [weeklyBudget, setWeeklyBudget] = useState(
@@ -174,12 +177,20 @@ export function SettingsPage() {
 
   const handleExportCsv = () => {
     const categoryNameMap = new Map(categories.map((c) => [c.id, c.name]));
-    const headers = ['Date', 'Category', 'Amount', 'Currency', 'Note'];
+    const headers = [
+      'Date',
+      'Category',
+      'Payment Mode',
+      'Amount',
+      'Currency',
+      'Note',
+    ];
     const rows = transactions.map((tx) => [
       escapeCsvField(tx.transaction_date),
       escapeCsvField(
         (tx.category_id && categoryNameMap.get(tx.category_id)) || 'Other'
       ),
+      escapeCsvField(tx.payment_mode || 'UPI'),
       escapeCsvField(tx.amount),
       escapeCsvField(settings.currency),
       escapeCsvField(tx.note ?? ''),
@@ -551,6 +562,31 @@ export function SettingsPage() {
             <Download size={15} />
             <span>Export CSV</span>
           </button>
+        </div>
+
+        <div className="border-t border-slate-100 dark:border-slate-800 pt-4 flex items-center justify-between gap-4">
+          <div>
+            <p className="text-sm font-semibold text-slate-800 dark:text-slate-200">
+              Install App & Shortcut
+            </p>
+            <p className="text-xs text-slate-500 dark:text-slate-400">
+              {isInstalled
+                ? 'SpendPulse is running in installed app mode'
+                : canInstall
+                  ? 'Add SpendPulse to your desktop or home screen'
+                  : 'Chrome/Edge: Address bar Install icon or Menu → Cast, save, and share → Install • iPhone: Share → Add to Home Screen'}
+            </p>
+          </div>
+          {canInstall && (
+            <button
+              type="button"
+              onClick={promptInstall}
+              className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 text-xs font-semibold shrink-0 hover:opacity-90 transition-opacity"
+            >
+              <Smartphone size={15} />
+              <span>Install App</span>
+            </button>
+          )}
         </div>
       </section>
     </div>

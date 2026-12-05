@@ -1,5 +1,12 @@
 import { useMemo, useState } from 'react';
-import { TrendingDown, TrendingUp, Minus } from 'lucide-react';
+import {
+  Banknote,
+  CreditCard,
+  Minus,
+  Smartphone,
+  TrendingDown,
+  TrendingUp,
+} from 'lucide-react';
 import { ActivityChart, type ActivityPoint } from '../components/analysis/ActivityChart';
 import {
   CategoryDonutChart,
@@ -168,6 +175,27 @@ export function AnalysisPage() {
       })
       .sort((a, b) => b.total - a.total);
 
+    const modeMeta = [
+      { mode: 'UPI' as const, color: '#10B981', icon: Smartphone },
+      { mode: 'Cash' as const, color: '#F59E0B', icon: Banknote },
+      { mode: 'Card' as const, color: '#3B82F6', icon: CreditCard },
+    ];
+
+    const paymentSplit = modeMeta.map(({ mode, color, icon }) => {
+      const matching = periodTxs.filter(
+        (tx) => (tx.payment_mode ?? 'UPI') === mode
+      );
+      const total = matching.reduce((sum, tx) => sum + tx.amount, 0);
+      return {
+        mode,
+        color,
+        icon,
+        total,
+        count: matching.length,
+        percentage: totalSpent > 0 ? (total / totalSpent) * 100 : 0,
+      };
+    });
+
     return {
       totalSpent,
       dailyAverage,
@@ -175,6 +203,7 @@ export function AnalysisPage() {
       periodLabel,
       activityPoints,
       breakdown,
+      paymentSplit,
       periodTxs,
     };
   }, [
@@ -303,6 +332,58 @@ export function AnalysisPage() {
           )}
         </div>
       </div>
+
+      {/* Payment Mode Split (UPI vs. Cash vs. Card) */}
+      <section className="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800/80 p-5 shadow-sm space-y-4">
+        <div className="flex items-center justify-between">
+          <h3 className="text-sm font-bold text-slate-900 dark:text-slate-100">
+            Payment Mode Split
+          </h3>
+          <span className="text-xs text-slate-500 dark:text-slate-400">
+            UPI vs. Cash vs. Card
+          </span>
+        </div>
+
+        {/* Stacked split bar */}
+        <div className="h-2.5 w-full rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden flex">
+          {analysis.paymentSplit.map((item) =>
+            item.percentage > 0 ? (
+              <div
+                key={item.mode}
+                style={{
+                  width: `${item.percentage}%`,
+                  backgroundColor: item.color,
+                }}
+                title={`${item.mode}: ${item.percentage.toFixed(1)}%`}
+                className="h-full transition-all duration-500"
+              />
+            ) : null
+          )}
+        </div>
+
+        <div className="grid grid-cols-3 gap-2.5">
+          {analysis.paymentSplit.map(({ mode, color, icon: Icon, total, count, percentage }) => (
+            <div
+              key={mode}
+              className="rounded-2xl bg-slate-50 dark:bg-slate-950/70 border border-slate-200/70 dark:border-slate-800/80 p-3 space-y-1"
+            >
+              <div className="flex items-center gap-1.5">
+                <Icon size={14} style={{ color }} />
+                <span className="text-xs font-bold text-slate-800 dark:text-slate-200">
+                  {mode}
+                </span>
+              </div>
+              <p className="text-sm font-extrabold text-slate-900 dark:text-slate-100 tabular-nums">
+                {formatCurrency(total, settings.currency)}
+              </p>
+              <p className="text-[11px] text-slate-500 dark:text-slate-400 tabular-nums">
+                {percentage.toFixed(0)}% · {count}{' '}
+                {count === 1 ? 'tx' : 'txs'}
+              </p>
+            </div>
+          ))}
+        </div>
+      </section>
 
       {/* Activity Pattern Chart */}
       <ActivityChart

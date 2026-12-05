@@ -40,9 +40,27 @@ CREATE TABLE IF NOT EXISTS public.transactions (
   category_id uuid REFERENCES public.categories(id) ON DELETE SET NULL,
   amount numeric(10,2) NOT NULL CHECK (amount > 0),
   note text DEFAULT '',
+  payment_mode text NOT NULL DEFAULT 'UPI' CHECK (payment_mode IN ('UPI', 'Cash', 'Card')),
   transaction_date date NOT NULL DEFAULT CURRENT_DATE,
   created_at timestamptz DEFAULT now()
 );
+
+-- Safe migration if transactions table already existed before payment_mode was added
+ALTER TABLE public.transactions
+  ADD COLUMN IF NOT EXISTS payment_mode text NOT NULL DEFAULT 'UPI';
+
+DO $$
+BEGIN
+  IF NOT EXISTS (
+    SELECT 1
+    FROM pg_constraint
+    WHERE conname = 'transactions_payment_mode_check'
+  ) THEN
+    ALTER TABLE public.transactions
+      ADD CONSTRAINT transactions_payment_mode_check
+      CHECK (payment_mode IN ('UPI', 'Cash', 'Card'));
+  END IF;
+END $$;
 
 CREATE INDEX IF NOT EXISTS idx_transactions_user_date
   ON public.transactions(user_id, transaction_date DESC);

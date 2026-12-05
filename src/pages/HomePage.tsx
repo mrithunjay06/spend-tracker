@@ -83,6 +83,25 @@ export function HomePage() {
         </div>
       )}
 
+      {/* 80% Budget Warning Banner */}
+      {weekStats.budget > 0 && weekStats.usagePercent >= 80 && (
+        <div
+          role="status"
+          className={`px-4 py-3 rounded-2xl border text-xs font-semibold flex items-center gap-2.5 ${
+            weekStats.remaining > 0
+              ? 'bg-amber-500/10 border-amber-500/30 text-amber-700 dark:text-amber-300'
+              : 'bg-rose-500/10 border-rose-500/30 text-rose-700 dark:text-rose-300'
+          }`}
+        >
+          <AlertTriangle size={16} className="shrink-0" />
+          <span>
+            {weekStats.remaining > 0
+              ? `Heads up: ${formatCurrency(weekStats.remaining, settings.currency)} left for the next ${weekStats.bounds.daysLeftInclusive} ${weekStats.bounds.daysLeftInclusive === 1 ? 'day' : 'days'}`
+              : `Heads up: Weekly limit exceeded by ${formatCurrency(Math.abs(weekStats.remaining), settings.currency)} with ${weekStats.bounds.daysLeftInclusive} ${weekStats.bounds.daysLeftInclusive === 1 ? 'day' : 'days'} left`}
+          </span>
+        </div>
+      )}
+
       {/* Weekly Budget Card */}
       <section className="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800/80 p-5 sm:p-6 shadow-sm space-y-5">
         <div className="flex items-start justify-between gap-4">
