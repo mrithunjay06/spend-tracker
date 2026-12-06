@@ -17,6 +17,9 @@ const ACCENT_OPTIONS: { id: AccentTheme; label: string; color: string }[] = [
   { id: 'aquamarine', label: 'Aquamarine', color: '#10B981' },
   { id: 'azure', label: 'Azure Blue', color: '#0EA5E9' },
   { id: 'lightning', label: 'Lightning', color: '#8B5CF6' },
+  { id: 'crimson', label: 'Crimson', color: '#F43F5E' },
+  { id: 'sunset', label: 'Sunset', color: '#F97316' },
+  { id: 'gold', label: 'Solar Gold', color: '#EAB308' },
 ];
 
 export function AppearanceModal({ open, onClose }: AppearanceModalProps) {

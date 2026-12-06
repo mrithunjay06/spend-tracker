@@ -21,6 +21,24 @@ html[data-accent='lightning'] {
   --accent-600: 124 58 237;
 }
 
+html[data-accent='crimson'] {
+  --accent-400: 251 113 133;
+  --accent-500: 244 63 94;
+  --accent-600: 225 29 72;
+}
+
+html[data-accent='sunset'] {
+  --accent-400: 251 146 60;
+  --accent-500: 249 115 22;
+  --accent-600: 234 88 12;
+}
+
+html[data-accent='gold'] {
+  --accent-400: 250 204 21;
+  --accent-500: 234 179 8;
+  --accent-600: 202 138 4;
+}
+
 @layer base {
   html {
     font-size: 105%;

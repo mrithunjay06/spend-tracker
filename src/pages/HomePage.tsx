@@ -1,7 +1,15 @@
 import { useMemo, useState } from 'react';
-import { ArrowRight, EyeOff, Plus, ShieldCheck, AlertTriangle } from 'lucide-react';
+import {
+  AlertTriangle,
+  ArrowRight,
+  EyeOff,
+  Pencil,
+  Plus,
+  ShieldCheck,
+} from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { ActivityChart } from '../components/analysis/ActivityChart';
+import { BudgetLimitModal } from '../components/settings/BudgetLimitModal';
 import { TransactionItem } from '../components/transactions/TransactionItem';
 import { TransactionModal } from '../components/transactions/TransactionModal';
 import { useAuth } from '../context/AuthContext';
@@ -20,6 +28,7 @@ export function HomePage() {
   const { settings, categories, transactions, dataLoading, dataError } =
     useSettings();
   const [modalOpen, setModalOpen] = useState(false);
+  const [limitModalOpen, setLimitModalOpen] = useState(false);
   const [editingTx, setEditingTx] = useState<Transaction | null>(null);
 
   const greeting = useMemo(() => {
@@ -170,11 +179,21 @@ export function HomePage() {
 
       {/* Weekly Budget Card */}
       <section className="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800/80 p-5 sm:p-6 shadow-sm space-y-5">
-        <div className="flex items-start justify-between gap-4">
-          <div>
-            <p className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-              Current Week Budget
-            </p>
+        <div className="flex items-start justify-between gap-3">
+          <div className="min-w-0">
+            <div className="flex flex-wrap items-center gap-2">
+              <p className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                Current Week Budget
+              </p>
+              <button
+                type="button"
+                onClick={() => setLimitModalOpen(true)}
+                className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[11px] font-semibold text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 hover:bg-emerald-500/20 border border-emerald-500/25 transition-colors"
+              >
+                <Pencil size={10} />
+                <span>Change Limit</span>
+              </button>
+            </div>
             <p className="text-xs text-slate-400 dark:text-slate-500 mt-0.5">
               {weekStats.bounds.start.toLocaleDateString('en-US', {
                 month: 'short',
@@ -370,6 +389,11 @@ export function HomePage() {
         open={modalOpen}
         editingTransaction={editingTx}
         onClose={() => setModalOpen(false)}
+      />
+
+      <BudgetLimitModal
+        open={limitModalOpen}
+        onClose={() => setLimitModalOpen(false)}
       />
     </div>
   );

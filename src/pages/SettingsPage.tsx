@@ -541,11 +541,16 @@ export function SettingsPage() {
                     ? 'Dark'
                     : 'Light'}
                 {' · '}
-                {accentTheme === 'azure'
-                  ? 'Azure Blue'
-                  : accentTheme === 'lightning'
-                    ? 'Lightning'
-                    : 'Aquamarine'}
+                {
+                  {
+                    aquamarine: 'Aquamarine',
+                    azure: 'Azure Blue',
+                    lightning: 'Lightning',
+                    crimson: 'Crimson',
+                    sunset: 'Sunset',
+                    gold: 'Solar Gold',
+                  }[accentTheme]
+                }
                 {amoledMode ? ' · AMOLED' : ''}
               </p>
             </div>

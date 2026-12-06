@@ -112,7 +112,14 @@ function getInitialAmoled(): boolean {
 function getInitialAccent(): AccentTheme {
   try {
     const stored = localStorage.getItem(ACCENT_STORAGE_KEY);
-    if (stored === 'aquamarine' || stored === 'azure' || stored === 'lightning') {
+    if (
+      stored === 'aquamarine' ||
+      stored === 'azure' ||
+      stored === 'lightning' ||
+      stored === 'crimson' ||
+      stored === 'sunset' ||
+      stored === 'gold'
+    ) {
       return stored;
     }
   } catch {

@@ -1,6 +1,12 @@
 export type ThemeMode = 'light' | 'dark' | 'system';
 
-export type AccentTheme = 'aquamarine' | 'azure' | 'lightning';
+export type AccentTheme =
+  | 'aquamarine'
+  | 'azure'
+  | 'lightning'
+  | 'crimson'
+  | 'sunset'
+  | 'gold';
 
 export type PaymentMode = 'UPI' | 'Cash' | 'Card';
 

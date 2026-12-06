@@ -26,6 +26,9 @@ const BAR_COLORS: Record<AccentTheme, { hex: string; cursor: string }> = {
   aquamarine: { hex: '#10B981', cursor: 'rgba(16, 185, 129, 0.08)' },
   azure: { hex: '#0EA5E9', cursor: 'rgba(14, 165, 233, 0.08)' },
   lightning: { hex: '#8B5CF6', cursor: 'rgba(139, 92, 246, 0.08)' },
+  crimson: { hex: '#F43F5E', cursor: 'rgba(244, 63, 94, 0.08)' },
+  sunset: { hex: '#F97316', cursor: 'rgba(249, 115, 22, 0.08)' },
+  gold: { hex: '#EAB308', cursor: 'rgba(234, 179, 8, 0.08)' },
 };
 
 export function ActivityChart({ data, currency, title }: ActivityChartProps) {

@@ -29,7 +29,7 @@ import {
 } from '../lib/dateUtils';
 import type { Category, Transaction } from '../types';
 
-type Timeframe = 'weekly' | 'monthly';
+type Timeframe = 'daily' | 'weekly' | 'monthly';
 type VisibilityScope = 'regular' | 'anonymous' | 'combined';
 
 function getCurrentMonthValue(): string {
@@ -48,6 +48,7 @@ export function AnalysisPage() {
   const [timeframe, setTimeframe] = useState<Timeframe>('weekly');
   const [visibilityScope, setVisibilityScope] =
     useState<VisibilityScope>('regular');
+  const [selectedDayDate, setSelectedDayDate] = useState<string>(getTodayISO);
   const [selectedWeekDate, setSelectedWeekDate] = useState<string>(getTodayISO);
   const [monthValue, setMonthValue] = useState<string>(getCurrentMonthValue);
   const [selectedCategoryId, setSelectedCategoryId] = useState<string | null>(null);
@@ -79,12 +80,28 @@ export function AnalysisPage() {
     let prevStartISO = '';
     let prevEndISO = '';
     let periodLabel = 'prior week';
+    let dayLabel = '';
+    let isToday = false;
     let weekRangeLabel = '';
     let isCurrentWeek = false;
     let divisorDays = 7;
     let activityPoints: ActivityPoint[] = [];
 
-    if (timeframe === 'weekly') {
+    if (timeframe === 'daily') {
+      startISO = selectedDayDate;
+      endISO = selectedDayDate;
+      prevStartISO = shiftISODate(selectedDayDate, -1);
+      prevEndISO = prevStartISO;
+      isToday = selectedDayDate === todayISO;
+      periodLabel = isToday ? 'yesterday' : 'prior day';
+      divisorDays = 1;
+      dayLabel = parseISODate(selectedDayDate).toLocaleDateString('en-US', {
+        weekday: 'short',
+        month: 'short',
+        day: 'numeric',
+        year: 'numeric',
+      });
+    } else if (timeframe === 'weekly') {
       const refDate = parseISODate(selectedWeekDate);
       const selectedWeek = getWeekBounds(refDate, settings.week_start_day);
       const prev = getPreviousWeekBounds(refDate, settings.week_start_day);
@@ -224,6 +241,8 @@ export function AnalysisPage() {
       dailyAverage,
       comparisonPercent,
       periodLabel,
+      dayLabel,
+      isToday,
       weekRangeLabel,
       isCurrentWeek,
       activityPoints,
@@ -233,6 +252,7 @@ export function AnalysisPage() {
     };
   }, [
     timeframe,
+    selectedDayDate,
     selectedWeekDate,
     monthValue,
     scopedTransactions,
@@ -275,6 +295,7 @@ export function AnalysisPage() {
           <div className="inline-flex p-1 rounded-2xl bg-slate-200/70 dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
             {(
               [
+                { id: 'daily', label: 'Daily' },
                 { id: 'weekly', label: 'Weekly' },
                 { id: 'monthly', label: 'Monthly' },
               ] as { id: Timeframe; label: string }[]
@@ -341,6 +362,75 @@ export function AnalysisPage() {
             )}
           </div>
         </div>
+
+        {/* Day Selector Bar */}
+        {timeframe === 'daily' && (
+          <div className="flex flex-wrap items-center justify-between gap-2 p-2.5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800/80">
+            <div className="flex items-center gap-1.5">
+              <button
+                type="button"
+                aria-label="Previous day"
+                onClick={() => {
+                  setSelectedDayDate((d) => shiftISODate(d, -1));
+                  setSelectedCategoryId(null);
+                }}
+                className="p-1.5 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+              >
+                <ChevronLeft size={16} />
+              </button>
+
+              <span className="text-xs font-bold text-slate-800 dark:text-slate-100 px-1">
+                {analysis.dayLabel}
+              </span>
+
+              <button
+                type="button"
+                aria-label="Next day"
+                onClick={() => {
+                  setSelectedDayDate((d) => shiftISODate(d, 1));
+                  setSelectedCategoryId(null);
+                }}
+                className="p-1.5 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+              >
+                <ChevronRight size={16} />
+              </button>
+            </div>
+
+            <div className="flex items-center gap-2">
+              {!analysis.isToday && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSelectedDayDate(getTodayISO());
+                    setSelectedCategoryId(null);
+                  }}
+                  className="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/25 hover:bg-emerald-500/25 transition-colors"
+                >
+                  Today
+                </button>
+              )}
+
+              <div className="relative flex items-center">
+                <Calendar
+                  size={13}
+                  className="absolute left-2.5 text-slate-400 pointer-events-none"
+                />
+                <input
+                  type="date"
+                  aria-label="Select date"
+                  value={selectedDayDate}
+                  onChange={(e) => {
+                    if (e.target.value) {
+                      setSelectedDayDate(e.target.value);
+                      setSelectedCategoryId(null);
+                    }
+                  }}
+                  className="pl-7 pr-2.5 py-1 text-xs font-semibold rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                />
+              </div>
+            </div>
+          </div>
+        )}
 
         {/* Week Selector Bar (any chosen date resolves to that week per week_start_day) */}
         {timeframe === 'weekly' && (
@@ -426,10 +516,12 @@ export function AnalysisPage() {
 
         <div className="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800/80 p-4">
           <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
-            Daily Average
+            {timeframe === 'daily' ? 'Transactions' : 'Daily Average'}
           </p>
           <p className="text-xl font-extrabold text-slate-900 dark:text-slate-100 tabular-nums mt-1">
-            {formatCurrency(analysis.dailyAverage, settings.currency)}
+            {timeframe === 'daily'
+              ? analysis.periodTxs.length
+              : formatCurrency(analysis.dailyAverage, settings.currency)}
           </p>
         </div>
 
@@ -514,16 +606,18 @@ export function AnalysisPage() {
         </div>
       </section>
 
-      {/* Activity Pattern Chart */}
-      <ActivityChart
-        data={analysis.activityPoints}
-        currency={settings.currency}
-        title={
-          timeframe === 'monthly'
-            ? 'Daily Spending Trend'
-            : 'Daily Spending Pattern'
-        }
-      />
+      {/* Activity Pattern Chart (hidden in Daily view) */}
+      {timeframe !== 'daily' && (
+        <ActivityChart
+          data={analysis.activityPoints}
+          currency={settings.currency}
+          title={
+            timeframe === 'monthly'
+              ? 'Daily Spending Trend'
+              : 'Daily Spending Pattern'
+          }
+        />
+      )}
 
       {/* Category Breakdown */}
       <CategoryDonutChart
