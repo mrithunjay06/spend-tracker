@@ -105,14 +105,14 @@ export function HomePage() {
 
   const progressBarColor =
     weekStats.usagePercent < 70
-      ? 'bg-emerald-500'
+      ? 'bg-green-500'
       : weekStats.usagePercent <= 90
         ? 'bg-amber-500'
         : 'bg-rose-500';
 
   const statusTextColor =
     weekStats.usagePercent < 70
-      ? 'text-emerald-600 dark:text-emerald-400'
+      ? 'text-green-600 dark:text-green-400'
       : weekStats.usagePercent <= 90
         ? 'text-amber-600 dark:text-amber-400'
         : 'text-rose-600 dark:text-rose-400';

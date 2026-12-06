@@ -7,7 +7,9 @@ import {
   XAxis,
   YAxis,
 } from 'recharts';
+import { useSettings } from '../../context/SettingsContext';
 import { formatCurrency } from '../../lib/dateUtils';
+import type { AccentTheme } from '../../types';
 
 export interface ActivityPoint {
   label: string;
@@ -20,7 +22,16 @@ interface ActivityChartProps {
   title: string;
 }
 
+const BAR_COLORS: Record<AccentTheme, { hex: string; cursor: string }> = {
+  aquamarine: { hex: '#10B981', cursor: 'rgba(16, 185, 129, 0.08)' },
+  azure: { hex: '#0EA5E9', cursor: 'rgba(14, 165, 233, 0.08)' },
+  lightning: { hex: '#8B5CF6', cursor: 'rgba(139, 92, 246, 0.08)' },
+};
+
 export function ActivityChart({ data, currency, title }: ActivityChartProps) {
+  const { accentTheme } = useSettings();
+  const palette = BAR_COLORS[accentTheme] ?? BAR_COLORS.aquamarine;
+
   return (
     <div className="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800/80 p-5 shadow-sm">
       <h3 className="text-sm font-bold text-slate-900 dark:text-slate-100 mb-4">
@@ -48,7 +59,7 @@ export function ActivityChart({ data, currency, title }: ActivityChartProps) {
               tickFormatter={(v) => `${currency}${v}`}
             />
             <Tooltip
-              cursor={{ fill: 'rgba(16, 185, 129, 0.08)' }}
+              cursor={{ fill: palette.cursor }}
               contentStyle={{
                 backgroundColor: '#0f172a',
                 borderColor: '#1e293b',
@@ -63,7 +74,7 @@ export function ActivityChart({ data, currency, title }: ActivityChartProps) {
             />
             <Bar
               dataKey="amount"
-              fill="#10B981"
+              fill={palette.hex}
               radius={[6, 6, 0, 0]}
               maxBarSize={36}
             />

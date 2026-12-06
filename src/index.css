@@ -2,6 +2,25 @@
 @tailwind components;
 @tailwind utilities;
 
+:root,
+html[data-accent='aquamarine'] {
+  --accent-400: 52 211 153;
+  --accent-500: 16 185 129;
+  --accent-600: 5 150 105;
+}
+
+html[data-accent='azure'] {
+  --accent-400: 56 189 248;
+  --accent-500: 14 165 233;
+  --accent-600: 2 132 199;
+}
+
+html[data-accent='lightning'] {
+  --accent-400: 167 139 250;
+  --accent-500: 139 92 246;
+  --accent-600: 124 58 237;
+}
+
 @layer base {
   html {
     font-size: 105%;

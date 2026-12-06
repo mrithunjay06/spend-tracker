@@ -2,6 +2,7 @@ import React, { createContext, useCallback, useContext, useEffect, useState } fr
 import { supabase } from '../lib/supabaseClient';
 import { useAuth } from './AuthContext';
 import type {
+  AccentTheme,
   Category,
   PaymentMode,
   ThemeMode,
@@ -27,6 +28,7 @@ function normalizeTransaction(row: any): Transaction {
 
 const THEME_STORAGE_KEY = 'spend_tracker_theme';
 const AMOLED_STORAGE_KEY = 'spend_tracker_amoled';
+const ACCENT_STORAGE_KEY = 'spend_tracker_accent';
 
 const DEFAULT_CATEGORIES_SEED = [
   { name: 'Food', icon: 'utensils', color: '#F97316', is_default: false },
@@ -52,8 +54,10 @@ interface SettingsContextValue {
   dataError: string | null;
   theme: ThemeMode;
   amoledMode: boolean;
+  accentTheme: AccentTheme;
   setThemeMode: (mode: ThemeMode) => Promise<void>;
   setAmoledMode: (enabled: boolean) => void;
+  setAccentTheme: (accent: AccentTheme) => void;
   toggleTheme: () => Promise<void>;
   updateSettings: (
     updates: Partial<Pick<UserSettings, 'weekly_budget' | 'week_start_day' | 'currency' | 'theme'>>
@@ -105,6 +109,18 @@ function getInitialAmoled(): boolean {
   }
 }
 
+function getInitialAccent(): AccentTheme {
+  try {
+    const stored = localStorage.getItem(ACCENT_STORAGE_KEY);
+    if (stored === 'aquamarine' || stored === 'azure' || stored === 'lightning') {
+      return stored;
+    }
+  } catch {
+    // Ignore storage errors
+  }
+  return 'aquamarine';
+}
+
 function resolveDarkMode(mode: ThemeMode): boolean {
   if (mode === 'dark') return true;
   if (mode === 'light') return false;
@@ -114,7 +130,11 @@ function resolveDarkMode(mode: ThemeMode): boolean {
   );
 }
 
-function applyThemeToDom(mode: ThemeMode, amoled: boolean) {
+function applyThemeToDom(
+  mode: ThemeMode,
+  amoled: boolean,
+  accent: AccentTheme
+) {
   const root = document.documentElement;
   const isDark = resolveDarkMode(mode);
 
@@ -130,6 +150,8 @@ function applyThemeToDom(mode: ThemeMode, amoled: boolean) {
     root.classList.remove('amoled');
   }
 
+  root.dataset.accent = accent;
+
   const metaTheme = document.querySelector('meta[name="theme-color"]');
   if (metaTheme) {
     metaTheme.setAttribute(
@@ -141,6 +163,7 @@ function applyThemeToDom(mode: ThemeMode, amoled: boolean) {
   try {
     localStorage.setItem(THEME_STORAGE_KEY, mode);
     localStorage.setItem(AMOLED_STORAGE_KEY, String(amoled));
+    localStorage.setItem(ACCENT_STORAGE_KEY, accent);
   } catch {
     // Ignore storage errors
   }
@@ -151,11 +174,14 @@ export function SettingsProvider({ children }: { children: React.ReactNode }) {
   const [amoledMode, setAmoledState] = useState<boolean>(() =>
     getInitialAmoled()
   );
+  const [accentTheme, setAccentState] = useState<AccentTheme>(() =>
+    getInitialAccent()
+  );
   const [theme, setTheme] = useState<ThemeMode>(() => getInitialTheme());
 
   useEffect(() => {
-    applyThemeToDom(theme, amoledMode);
-  }, [theme, amoledMode]);
+    applyThemeToDom(theme, amoledMode, accentTheme);
+  }, [theme, amoledMode, accentTheme]);
 
   const [settings, setSettings] = useState<UserSettings>({
     user_id: '',
@@ -272,10 +298,10 @@ export function SettingsProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     if (theme !== 'system') return;
     const media = window.matchMedia('(prefers-color-scheme: dark)');
-    const handleChange = () => applyThemeToDom('system', amoledMode);
+    const handleChange = () => applyThemeToDom('system', amoledMode, accentTheme);
     media.addEventListener('change', handleChange);
     return () => media.removeEventListener('change', handleChange);
-  }, [theme, amoledMode]);
+  }, [theme, amoledMode, accentTheme]);
 
   const updateSettings = async (
     updates: Partial<Pick<UserSettings, 'weekly_budget' | 'week_start_day' | 'currency' | 'theme'>>
@@ -323,6 +349,10 @@ export function SettingsProvider({ children }: { children: React.ReactNode }) {
 
   const setAmoledMode = (enabled: boolean) => {
     setAmoledState(enabled);
+  };
+
+  const setAccentTheme = (accent: AccentTheme) => {
+    setAccentState(accent);
   };
 
   const toggleTheme = async () => {
@@ -519,8 +549,10 @@ export function SettingsProvider({ children }: { children: React.ReactNode }) {
         dataError,
         theme,
         amoledMode,
+        accentTheme,
         setThemeMode,
         setAmoledMode,
+        setAccentTheme,
         toggleTheme,
         updateSettings,
         addCategory,

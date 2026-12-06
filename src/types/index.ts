@@ -1,5 +1,7 @@
 export type ThemeMode = 'light' | 'dark' | 'system';
 
+export type AccentTheme = 'aquamarine' | 'azure' | 'lightning';
+
 export type PaymentMode = 'UPI' | 'Cash' | 'Card';
 
 export const PAYMENT_MODES: PaymentMode[] = ['UPI', 'Cash', 'Card'];

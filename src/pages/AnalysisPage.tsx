@@ -443,7 +443,7 @@ export function AnalysisPage() {
               <span>No {analysis.periodLabel} data</span>
             </div>
           ) : analysis.comparisonPercent <= 0 ? (
-            <div className="flex items-center gap-1.5 text-xs font-bold text-emerald-600 dark:text-emerald-400 mt-1.5">
+            <div className="flex items-center gap-1.5 text-xs font-bold text-green-600 dark:text-green-400 mt-1.5">
               <TrendingDown size={15} />
               <span>
                 {Math.abs(Math.round(analysis.comparisonPercent))}% less than{' '}

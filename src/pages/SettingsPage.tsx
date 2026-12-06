@@ -45,6 +45,7 @@ export function SettingsPage() {
     transactions,
     theme,
     amoledMode,
+    accentTheme,
     updateSettings,
     addCategory,
     updateCategory,
@@ -539,7 +540,13 @@ export function SettingsPage() {
                   : theme === 'dark'
                     ? 'Dark'
                     : 'Light'}
-                {amoledMode ? ' · AMOLED Mode' : ''}
+                {' · '}
+                {accentTheme === 'azure'
+                  ? 'Azure Blue'
+                  : accentTheme === 'lightning'
+                    ? 'Lightning'
+                    : 'Aquamarine'}
+                {amoledMode ? ' · AMOLED' : ''}
               </p>
             </div>
           </div>

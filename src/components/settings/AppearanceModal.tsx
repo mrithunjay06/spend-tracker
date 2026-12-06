@@ -1,6 +1,6 @@
 import { useSettings } from '../../context/SettingsContext';
 import { useModalBackHandler } from '../../lib/useModalBackHandler';
-import type { ThemeMode } from '../../types';
+import type { AccentTheme, ThemeMode } from '../../types';
 
 interface AppearanceModalProps {
   open: boolean;
@@ -13,8 +13,21 @@ const THEME_OPTIONS: { id: ThemeMode; label: string }[] = [
   { id: 'system', label: 'Set by System' },
 ];
 
+const ACCENT_OPTIONS: { id: AccentTheme; label: string; color: string }[] = [
+  { id: 'aquamarine', label: 'Aquamarine', color: '#10B981' },
+  { id: 'azure', label: 'Azure Blue', color: '#0EA5E9' },
+  { id: 'lightning', label: 'Lightning', color: '#8B5CF6' },
+];
+
 export function AppearanceModal({ open, onClose }: AppearanceModalProps) {
-  const { theme, amoledMode, setThemeMode, setAmoledMode } = useSettings();
+  const {
+    theme,
+    amoledMode,
+    accentTheme,
+    setThemeMode,
+    setAmoledMode,
+    setAccentTheme,
+  } = useSettings();
 
   useModalBackHandler(open, onClose);
 
@@ -73,8 +86,48 @@ export function AppearanceModal({ open, onClose }: AppearanceModalProps) {
           })}
         </div>
 
+        {/* Color Theme Picker */}
+        <div className="pt-3 border-t border-slate-100 dark:border-slate-800/80 space-y-2.5">
+          <p className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+            Color Theme
+          </p>
+          <div className="grid grid-cols-3 gap-2">
+            {ACCENT_OPTIONS.map(({ id, label, color }) => {
+              const selected = accentTheme === id;
+              return (
+                <button
+                  key={id}
+                  type="button"
+                  onClick={() => setAccentTheme(id)}
+                  className={`flex flex-col items-center gap-1.5 px-2 py-2.5 rounded-2xl border text-xs font-semibold transition-all ${
+                    selected
+                      ? 'bg-slate-100 dark:bg-slate-800/80 text-slate-900 dark:text-slate-100'
+                      : 'border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800/40'
+                  }`}
+                  style={
+                    selected
+                      ? {
+                          borderColor: color,
+                          backgroundColor: `${color}1A`,
+                        }
+                      : undefined
+                  }
+                >
+                  <span
+                    className="w-5 h-5 rounded-full shadow-sm border border-white/30"
+                    style={{ backgroundColor: color }}
+                  />
+                  <span className="truncate max-w-full text-[11px]">
+                    {label}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
         {/* AMOLED Mode Toggle */}
-        <div className="pt-2 border-t border-slate-100 dark:border-slate-800/80 flex items-center justify-between gap-4">
+        <div className="pt-3 border-t border-slate-100 dark:border-slate-800/80 flex items-center justify-between gap-4">
           <div>
             <p className="text-sm font-medium text-slate-800 dark:text-slate-200">
               AMOLED Mode
