@@ -8,13 +8,13 @@ import {
   LogOut,
   Settings,
   User,
-  Wallet,
   X,
 } from 'lucide-react';
 import { NavLink } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { useModalBackHandler } from '../../lib/useModalBackHandler';
 import { usePwaInstall } from '../../lib/usePwaInstall';
+import { BrandLogo } from '../ui/BrandLogo';
 
 interface SideDrawerProps {
   open: boolean;
@@ -69,9 +69,7 @@ export function SideDrawer({ open, onClose }: SideDrawerProps) {
         <div>
           <div className="h-14 px-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
             <div className="flex items-center gap-2.5">
-              <div className="w-8 h-8 rounded-xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-500">
-                <Wallet size={18} />
-              </div>
+              <BrandLogo size="sm" />
               <span className="font-bold text-slate-900 dark:text-slate-100">
                 SpendPulse
               </span>

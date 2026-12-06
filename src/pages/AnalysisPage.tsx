@@ -1,6 +1,9 @@
 import { useMemo, useState } from 'react';
 import {
   Banknote,
+  Calendar,
+  ChevronLeft,
+  ChevronRight,
   CreditCard,
   Minus,
   Smartphone,
@@ -21,11 +24,12 @@ import {
   getPreviousWeekBounds,
   getTodayISO,
   getWeekBounds,
+  parseISODate,
   toLocalISO,
 } from '../lib/dateUtils';
 import type { Category, Transaction } from '../types';
 
-type Timeframe = 'current_week' | 'past_week' | 'monthly';
+type Timeframe = 'weekly' | 'monthly';
 type VisibilityScope = 'regular' | 'anonymous' | 'combined';
 
 function getCurrentMonthValue(): string {
@@ -33,11 +37,18 @@ function getCurrentMonthValue(): string {
   return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
 }
 
+function shiftISODate(iso: string, deltaDays: number): string {
+  const d = parseISODate(iso);
+  d.setDate(d.getDate() + deltaDays);
+  return toLocalISO(d);
+}
+
 export function AnalysisPage() {
   const { settings, categories, transactions } = useSettings();
-  const [timeframe, setTimeframe] = useState<Timeframe>('current_week');
+  const [timeframe, setTimeframe] = useState<Timeframe>('weekly');
   const [visibilityScope, setVisibilityScope] =
     useState<VisibilityScope>('regular');
+  const [selectedWeekDate, setSelectedWeekDate] = useState<string>(getTodayISO);
   const [monthValue, setMonthValue] = useState<string>(getCurrentMonthValue);
   const [selectedCategoryId, setSelectedCategoryId] = useState<string | null>(null);
   const [editingTx, setEditingTx] = useState<Transaction | null>(null);
@@ -67,45 +78,44 @@ export function AnalysisPage() {
     let endISO = '';
     let prevStartISO = '';
     let prevEndISO = '';
-    let periodLabel = 'last week';
+    let periodLabel = 'prior week';
+    let weekRangeLabel = '';
+    let isCurrentWeek = false;
     let divisorDays = 7;
     let activityPoints: ActivityPoint[] = [];
 
-    if (timeframe === 'current_week') {
-      const current = getWeekBounds(now, settings.week_start_day);
-      const prev = getPreviousWeekBounds(now, settings.week_start_day);
-      startISO = current.startISO;
-      endISO = current.endISO;
+    if (timeframe === 'weekly') {
+      const refDate = parseISODate(selectedWeekDate);
+      const selectedWeek = getWeekBounds(refDate, settings.week_start_day);
+      const prev = getPreviousWeekBounds(refDate, settings.week_start_day);
+      const currentWeekBounds = getWeekBounds(now, settings.week_start_day);
+
+      startISO = selectedWeek.startISO;
+      endISO = selectedWeek.endISO;
       prevStartISO = prev.startISO;
       prevEndISO = prev.endISO;
-      periodLabel = 'last week';
+      isCurrentWeek = selectedWeek.startISO === currentWeekBounds.startISO;
+      periodLabel = isCurrentWeek ? 'last week' : 'prior week';
 
-      const elapsed = current.days.filter((d) => d.iso <= todayISO).length;
-      divisorDays = Math.max(1, elapsed);
+      const startFmt = selectedWeek.start.toLocaleDateString('en-US', {
+        month: 'short',
+        day: 'numeric',
+      });
+      const endFmt = selectedWeek.end.toLocaleDateString('en-US', {
+        month: 'short',
+        day: 'numeric',
+        year: 'numeric',
+      });
+      weekRangeLabel = `${startFmt} – ${endFmt}`;
 
-      activityPoints = current.days.map((d) => ({
-        label: d.label,
-        amount: scopedTransactions
-          .filter((tx) => tx.transaction_date === d.iso)
-          .reduce((s, tx) => s + tx.amount, 0),
-      }));
-    } else if (timeframe === 'past_week') {
-      const prev = getPreviousWeekBounds(now, settings.week_start_day);
-      const prevRef = new Date(
-        now.getFullYear(),
-        now.getMonth(),
-        now.getDate() - 7
-      );
-      const twoWeeksAgo = getPreviousWeekBounds(prevRef, settings.week_start_day);
+      if (isCurrentWeek) {
+        const elapsed = selectedWeek.days.filter((d) => d.iso <= todayISO).length;
+        divisorDays = Math.max(1, elapsed);
+      } else {
+        divisorDays = 7;
+      }
 
-      startISO = prev.startISO;
-      endISO = prev.endISO;
-      prevStartISO = twoWeeksAgo.startISO;
-      prevEndISO = twoWeeksAgo.endISO;
-      periodLabel = 'prior week';
-      divisorDays = 7;
-
-      activityPoints = prev.days.map((d) => ({
+      activityPoints = selectedWeek.days.map((d) => ({
         label: d.label,
         amount: scopedTransactions
           .filter((tx) => tx.transaction_date === d.iso)
@@ -214,6 +224,8 @@ export function AnalysisPage() {
       dailyAverage,
       comparisonPercent,
       periodLabel,
+      weekRangeLabel,
+      isCurrentWeek,
       activityPoints,
       breakdown,
       paymentSplit,
@@ -221,6 +233,7 @@ export function AnalysisPage() {
     };
   }, [
     timeframe,
+    selectedWeekDate,
     monthValue,
     scopedTransactions,
     categories,
@@ -257,76 +270,147 @@ export function AnalysisPage() {
       </div>
 
       {/* Timeframe & Scope Selectors */}
-      <div className="flex flex-wrap items-center justify-between gap-2.5">
-        <div className="inline-flex p-1 rounded-2xl bg-slate-200/70 dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
-          {(
-            [
-              { id: 'current_week', label: 'Current Week' },
-              { id: 'past_week', label: 'Past Week' },
-              { id: 'monthly', label: 'Monthly' },
-            ] as { id: Timeframe; label: string }[]
-          ).map((tab) => {
-            const active = timeframe === tab.id;
-            return (
-              <button
-                key={tab.id}
-                type="button"
-                onClick={() => handleTimeframeChange(tab.id)}
-                className={`px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-all ${
-                  active
-                    ? 'bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 shadow-sm'
-                    : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
-                }`}
-              >
-                {tab.label}
-              </button>
-            );
-          })}
-        </div>
-
-        <div className="flex flex-wrap items-center gap-2">
-          {/* Regular | Anonymous | Combined Toggle */}
+      <div className="space-y-2.5">
+        <div className="flex flex-wrap items-center justify-between gap-2.5">
           <div className="inline-flex p-1 rounded-2xl bg-slate-200/70 dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
             {(
               [
-                { id: 'regular', label: 'Regular' },
-                { id: 'anonymous', label: 'Anonymous' },
-                { id: 'combined', label: 'Combined' },
-              ] as { id: VisibilityScope; label: string }[]
-            ).map((opt) => {
-              const active = visibilityScope === opt.id;
+                { id: 'weekly', label: 'Weekly' },
+                { id: 'monthly', label: 'Monthly' },
+              ] as { id: Timeframe; label: string }[]
+            ).map((tab) => {
+              const active = timeframe === tab.id;
               return (
                 <button
-                  key={opt.id}
+                  key={tab.id}
                   type="button"
-                  onClick={() => {
-                    setVisibilityScope(opt.id);
-                    setSelectedCategoryId(null);
-                  }}
-                  className={`px-2.5 py-1.5 rounded-xl text-xs font-semibold transition-all ${
+                  onClick={() => handleTimeframeChange(tab.id)}
+                  className={`px-4 py-1.5 rounded-xl text-xs font-semibold transition-all ${
                     active
                       ? 'bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 shadow-sm'
                       : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
                   }`}
                 >
-                  {opt.label}
+                  {tab.label}
                 </button>
               );
             })}
           </div>
 
-          {timeframe === 'monthly' && (
-            <input
-              type="month"
-              aria-label="Select month"
-              value={monthValue}
-              onChange={(e) => {
-                if (e.target.value) setMonthValue(e.target.value);
-              }}
-              className="px-3 py-1.5 text-xs font-semibold rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-500"
-            />
-          )}
+          <div className="flex flex-wrap items-center gap-2">
+            {/* Regular | Anonymous | Combined Toggle */}
+            <div className="inline-flex p-1 rounded-2xl bg-slate-200/70 dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
+              {(
+                [
+                  { id: 'regular', label: 'Regular' },
+                  { id: 'anonymous', label: 'Anonymous' },
+                  { id: 'combined', label: 'Combined' },
+                ] as { id: VisibilityScope; label: string }[]
+              ).map((opt) => {
+                const active = visibilityScope === opt.id;
+                return (
+                  <button
+                    key={opt.id}
+                    type="button"
+                    onClick={() => {
+                      setVisibilityScope(opt.id);
+                      setSelectedCategoryId(null);
+                    }}
+                    className={`px-2.5 py-1.5 rounded-xl text-xs font-semibold transition-all ${
+                      active
+                        ? 'bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 shadow-sm'
+                        : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
+                    }`}
+                  >
+                    {opt.label}
+                  </button>
+                );
+              })}
+            </div>
+
+            {timeframe === 'monthly' && (
+              <input
+                type="month"
+                aria-label="Select month"
+                value={monthValue}
+                onChange={(e) => {
+                  if (e.target.value) setMonthValue(e.target.value);
+                }}
+                className="px-3 py-1.5 text-xs font-semibold rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-500"
+              />
+            )}
+          </div>
         </div>
+
+        {/* Week Selector Bar (any chosen date resolves to that week per week_start_day) */}
+        {timeframe === 'weekly' && (
+          <div className="flex flex-wrap items-center justify-between gap-2 p-2.5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800/80">
+            <div className="flex items-center gap-1.5">
+              <button
+                type="button"
+                aria-label="Previous week"
+                onClick={() => {
+                  setSelectedWeekDate((d) => shiftISODate(d, -7));
+                  setSelectedCategoryId(null);
+                }}
+                className="p-1.5 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+              >
+                <ChevronLeft size={16} />
+              </button>
+
+              <span className="text-xs font-bold text-slate-800 dark:text-slate-100 px-1">
+                {analysis.weekRangeLabel}
+              </span>
+
+              <button
+                type="button"
+                aria-label="Next week"
+                onClick={() => {
+                  setSelectedWeekDate((d) => shiftISODate(d, 7));
+                  setSelectedCategoryId(null);
+                }}
+                className="p-1.5 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+              >
+                <ChevronRight size={16} />
+              </button>
+            </div>
+
+            <div className="flex items-center gap-2">
+              {!analysis.isCurrentWeek && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSelectedWeekDate(getTodayISO());
+                    setSelectedCategoryId(null);
+                  }}
+                  className="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/25 hover:bg-emerald-500/25 transition-colors"
+                >
+                  Current Week
+                </button>
+              )}
+
+              <div className="relative flex items-center">
+                <Calendar
+                  size={13}
+                  className="absolute left-2.5 text-slate-400 pointer-events-none"
+                />
+                <input
+                  type="date"
+                  aria-label="Pick any date to view its week"
+                  title="Pick any date to jump to that week"
+                  value={selectedWeekDate}
+                  onChange={(e) => {
+                    if (e.target.value) {
+                      setSelectedWeekDate(e.target.value);
+                      setSelectedCategoryId(null);
+                    }
+                  }}
+                  className="pl-7 pr-2.5 py-1 text-xs font-semibold rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                />
+              </div>
+            </div>
+          </div>
+        )}
       </div>
 
       {/* Summary KPI Strip */}

@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { HashRouter, Navigate, Route, Routes } from 'react-router-dom';
-import { Database, User, Wallet } from 'lucide-react';
+import { Database, User } from 'lucide-react';
+import { BrandLogo } from './components/ui/BrandLogo';
 import { Navbar } from './components/layout/Navbar';
 import { SideDrawer } from './components/layout/SideDrawer';
 import { AuthProvider, useAuth } from './context/AuthContext';
@@ -131,8 +132,8 @@ function ProtectedShell({ children }: { children: React.ReactNode }) {
   if (loading) {
     return (
       <div className="min-h-[100dvh] flex flex-col items-center justify-center gap-3 bg-slate-50 dark:bg-slate-950">
-        <div className="w-11 h-11 rounded-2xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-500 animate-pulse">
-          <Wallet size={22} />
+        <div className="animate-pulse">
+          <BrandLogo size="lg" />
         </div>
         <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
           Loading SpendPulse...

@@ -1,5 +1,6 @@
-import { Menu, Wallet } from 'lucide-react';
+import { Menu } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import { BrandLogo } from '../ui/BrandLogo';
 
 interface NavbarProps {
   onOpenDrawer: () => void;
@@ -19,8 +20,8 @@ export function Navbar({ onOpenDrawer }: NavbarProps) {
         </button>
 
         <Link to="/" className="flex items-center gap-2.5 group">
-          <div className="w-8 h-8 rounded-xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-500 group-hover:scale-105 transition-transform">
-            <Wallet size={18} strokeWidth={2.2} />
+          <div className="group-hover:scale-105 transition-transform">
+            <BrandLogo size="sm" />
           </div>
           <span className="font-bold text-base tracking-tight text-slate-900 dark:text-slate-100">
             SpendPulse
