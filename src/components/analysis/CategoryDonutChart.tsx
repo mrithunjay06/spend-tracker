@@ -36,6 +36,10 @@ export function CategoryDonutChart({
     );
   }
 
+  const selectedItem = selectedCategoryId
+    ? items.find((i) => i.categoryId === selectedCategoryId)
+    : undefined;
+
   return (
     <div className="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800/80 p-5 shadow-sm space-y-5">
       <div className="flex items-center justify-between">
@@ -46,7 +50,8 @@ export function CategoryDonutChart({
           <button
             type="button"
             onClick={() => onSelectCategory(null)}
-            className="text-xs font-semibold text-emerald-500 hover:text-emerald-400"
+            className="text-xs font-semibold hover:opacity-80 transition-opacity"
+            style={{ color: selectedItem?.color || '#10B981' }}
           >
             Clear filter
           </button>
@@ -126,9 +131,17 @@ export function CategoryDonutChart({
               }
               className={`w-full flex items-center justify-between gap-3 p-2.5 rounded-2xl border transition-all text-left ${
                 isSelected
-                  ? 'border-emerald-500/60 bg-emerald-500/10'
+                  ? ''
                   : 'border-slate-100 dark:border-slate-800/80 hover:bg-slate-50 dark:hover:bg-slate-800/50'
               } ${dimmed ? 'opacity-50' : 'opacity-100'}`}
+              style={
+                isSelected
+                  ? {
+                      backgroundColor: `${item.color}1C`,
+                      borderColor: `${item.color}99`,
+                    }
+                  : undefined
+              }
             >
               <div className="flex items-center gap-3 min-w-0">
                 <CategoryBadge icon={item.icon} color={item.color} size="sm" />

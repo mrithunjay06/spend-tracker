@@ -1,5 +1,7 @@
+import { useState } from 'react';
 import {
   BarChart3,
+  CheckCircle2,
   Download,
   Home,
   ListOrdered,
@@ -29,7 +31,8 @@ const NAV_ITEMS = [
 
 export function SideDrawer({ open, onClose }: SideDrawerProps) {
   const { user, displayName, signOut } = useAuth();
-  const { canInstall, promptInstall } = usePwaInstall();
+  const { canInstall, isInstalled, promptInstall } = usePwaInstall();
+  const [showInstallTip, setShowInstallTip] = useState(false);
 
   useModalBackHandler(open, onClose);
 
@@ -38,6 +41,15 @@ export function SideDrawer({ open, onClose }: SideDrawerProps) {
   const handleLogout = async () => {
     onClose();
     await signOut();
+  };
+
+  const handleInstallClick = async () => {
+    if (canInstall) {
+      await promptInstall();
+      onClose();
+      return;
+    }
+    setShowInstallTip((prev) => !prev);
   };
 
   return (
@@ -94,24 +106,36 @@ export function SideDrawer({ open, onClose }: SideDrawerProps) {
                 <span>{label}</span>
               </NavLink>
             ))}
+
+            {!isInstalled ? (
+              <div className="pt-2">
+                <button
+                  type="button"
+                  onClick={handleInstallClick}
+                  className="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 hover:bg-emerald-500/20 border border-emerald-500/25 transition-colors text-left"
+                >
+                  <Download size={18} />
+                  <span>Install App</span>
+                </button>
+                {showInstallTip && (
+                  <p className="mt-1.5 px-2 text-[11px] leading-relaxed text-slate-500 dark:text-slate-400">
+                    Chrome/Edge: tap <strong>⋮</strong> menu →{' '}
+                    <strong>Install app</strong> / <strong>Add to Home screen</strong>.
+                    iPhone Safari: tap <strong>Share</strong> →{' '}
+                    <strong>Add to Home Screen</strong>.
+                  </p>
+                )}
+              </div>
+            ) : (
+              <div className="pt-2 px-3.5 py-2 flex items-center gap-2 text-xs font-medium text-emerald-600 dark:text-emerald-400">
+                <CheckCircle2 size={15} />
+                <span>App Installed</span>
+              </div>
+            )}
           </nav>
         </div>
 
         <div className="p-4 border-t border-slate-200 dark:border-slate-800 space-y-3">
-          {canInstall && (
-            <button
-              type="button"
-              onClick={async () => {
-                await promptInstall();
-                onClose();
-              }}
-              className="w-full flex items-center justify-center gap-2 px-3.5 py-2.5 rounded-xl text-sm font-medium text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 hover:bg-emerald-500/20 border border-emerald-500/25 transition-colors"
-            >
-              <Download size={16} />
-              <span>Install App</span>
-            </button>
-          )}
-
           {user?.email && (
             <div className="px-2">
               <p className="text-[11px] uppercase tracking-wider text-slate-400 dark:text-slate-500 font-semibold">
