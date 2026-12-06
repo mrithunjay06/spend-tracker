@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Link, Navigate } from 'react-router-dom';
 import { CheckCircle2, Mail, User } from 'lucide-react';
+import { GoogleSignInButton } from '../components/auth/GoogleSignInButton';
 import { BrandLogo } from '../components/ui/BrandLogo';
 import { PasswordInput } from '../components/ui/PasswordInput';
 import { useAuth } from '../context/AuthContext';
@@ -178,6 +179,10 @@ export function RegisterPage() {
                 {submitting ? 'Creating account...' : 'Create Account'}
               </button>
             </form>
+
+            <div className="mt-4">
+              <GoogleSignInButton onError={setError} />
+            </div>
 
             <p className="text-center text-xs text-slate-500 dark:text-slate-400 mt-6">
               Already have an account?{' '}
