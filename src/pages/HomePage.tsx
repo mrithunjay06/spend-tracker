@@ -14,7 +14,7 @@ import { TransactionItem } from '../components/transactions/TransactionItem';
 import { TransactionModal } from '../components/transactions/TransactionModal';
 import { useAuth } from '../context/AuthContext';
 import { useSettings } from '../context/SettingsContext';
-import { formatCurrency, getMonthBounds, getWeekBounds } from '../lib/dateUtils';
+import { formatCurrency, getMonthBounds, getTodayISO, getWeekBounds } from '../lib/dateUtils';
 import type { Category, Transaction } from '../types';
 
 function getGreetingPrefix(hour: number): string {
@@ -53,22 +53,37 @@ export function HomePage() {
 
   const weekStats = useMemo(() => {
     const now = new Date();
+    const todayISO = getTodayISO();
     const bounds = getWeekBounds(now, settings.week_start_day);
     const regularTxs = transactions.filter((tx) => !tx.is_anonymous);
 
-    const weeklySpent = regularTxs
-      .filter(
-        (tx) =>
-          tx.transaction_date >= bounds.startISO &&
-          tx.transaction_date <= bounds.endISO
-      )
+    const weekRegularTxs = regularTxs.filter(
+      (tx) =>
+        tx.transaction_date >= bounds.startISO &&
+        tx.transaction_date <= bounds.endISO
+    );
+
+    const spentBeforeToday = weekRegularTxs
+      .filter((tx) => tx.transaction_date < todayISO)
       .reduce((sum, tx) => sum + tx.amount, 0);
+
+    const spentToday = weekRegularTxs
+      .filter((tx) => tx.transaction_date === todayISO)
+      .reduce((sum, tx) => sum + tx.amount, 0);
+
+    const weeklySpent = spentBeforeToday + spentToday;
 
     const budget = Math.max(0, settings.weekly_budget);
     const remaining = budget - weeklySpent;
     const usagePercent = budget > 0 ? (weeklySpent / budget) * 100 : 100;
-    const safePerDay =
-      remaining > 0 ? remaining / bounds.daysLeftInclusive : 0;
+
+    // Fixed daily allowance calculated from remaining budget at the start of today
+    const remainingAtStartOfDay = budget - spentBeforeToday;
+    const dailyAllowance =
+      remainingAtStartOfDay > 0
+        ? remainingAtStartOfDay / bounds.daysLeftInclusive
+        : 0;
+    const remainingToday = dailyAllowance - spentToday;
 
     const activityPoints = bounds.days.map((d) => ({
       label: d.label,
@@ -97,10 +112,12 @@ export function HomePage() {
     return {
       bounds,
       weeklySpent,
+      spentToday,
       budget,
       remaining,
       usagePercent,
-      safePerDay,
+      dailyAllowance,
+      remainingToday,
       activityPoints,
       anonymousWeekTotal,
       anonymousMonthTotal,
@@ -256,24 +273,50 @@ export function HomePage() {
           </div>
         </div>
 
-        {/* Safe to spend per day */}
-        <div className="flex items-center justify-between gap-3 px-4 py-3 rounded-2xl bg-slate-50 dark:bg-slate-950/70 border border-slate-200/70 dark:border-slate-800/80">
-          <div className="flex items-center gap-2.5">
-            <ShieldCheck size={18} className={statusTextColor} />
-            <div>
-              <p className="text-xs font-semibold text-slate-700 dark:text-slate-300">
-                Safe to spend per day
-              </p>
-              <p className="text-[11px] text-slate-500 dark:text-slate-400">
-                {weekStats.bounds.daysLeftInclusive}{' '}
-                {weekStats.bounds.daysLeftInclusive === 1 ? 'day' : 'days'} left
-                this week
+        {/* Safe to spend per day (fixed at start of day, deducts today's spend) */}
+        <div className="px-4 py-3 rounded-2xl bg-slate-50 dark:bg-slate-950/70 border border-slate-200/70 dark:border-slate-800/80 space-y-2.5">
+          <div className="flex items-center justify-between gap-3">
+            <div className="flex items-center gap-2.5 min-w-0">
+              <ShieldCheck size={18} className={`${statusTextColor} shrink-0`} />
+              <div className="min-w-0">
+                <p className="text-xs font-semibold text-slate-700 dark:text-slate-300">
+                  Safe to spend today
+                </p>
+                <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                  Daily limit:{' '}
+                  <strong className="text-slate-700 dark:text-slate-200 tabular-nums">
+                    {formatCurrency(weekStats.dailyAllowance, settings.currency)}
+                  </strong>{' '}
+                  · {weekStats.bounds.daysLeftInclusive}{' '}
+                  {weekStats.bounds.daysLeftInclusive === 1 ? 'day' : 'days'} left
+                </p>
+              </div>
+            </div>
+            <div className="text-right shrink-0">
+              <span
+                className={`text-base font-bold tabular-nums ${
+                  weekStats.remainingToday >= 0
+                    ? statusTextColor
+                    : 'text-rose-600 dark:text-rose-400'
+                }`}
+              >
+                {formatCurrency(
+                  Math.abs(weekStats.remainingToday),
+                  settings.currency
+                )}
+              </span>
+              <p className="text-[10px] font-semibold text-slate-400 dark:text-slate-500">
+                {weekStats.remainingToday >= 0 ? 'left today' : 'over today'}
               </p>
             </div>
           </div>
-          <span className={`text-base font-bold tabular-nums ${statusTextColor}`}>
-            {formatCurrency(weekStats.safePerDay, settings.currency)}
-          </span>
+
+          <div className="pt-2 border-t border-slate-200/60 dark:border-slate-800/80 flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400 tabular-nums">
+            <span>Spent today (excl. anonymous)</span>
+            <strong className="text-slate-800 dark:text-slate-200">
+              {formatCurrency(weekStats.spentToday, settings.currency)}
+            </strong>
+          </div>
         </div>
       </section>
 

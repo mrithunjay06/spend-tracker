@@ -4,6 +4,7 @@ import { Database, User } from 'lucide-react';
 import { BrandLogo } from './components/ui/BrandLogo';
 import { Navbar } from './components/layout/Navbar';
 import { SideDrawer } from './components/layout/SideDrawer';
+import { ExportCsvModal } from './components/settings/ExportCsvModal';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { SettingsProvider } from './context/SettingsContext';
 import { AnalysisPage } from './pages/AnalysisPage';
@@ -128,6 +129,7 @@ function UsernameOnboardingModal() {
 function ProtectedShell({ children }: { children: React.ReactNode }) {
   const { user, displayName, loading } = useAuth();
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const [exportOpen, setExportOpen] = useState(false);
 
   if (loading) {
     return (
@@ -149,8 +151,13 @@ function ProtectedShell({ children }: { children: React.ReactNode }) {
   return (
     <div className="min-h-[100dvh] bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100">
       <Navbar onOpenDrawer={() => setDrawerOpen(true)} />
-      <SideDrawer open={drawerOpen} onClose={() => setDrawerOpen(false)} />
+      <SideDrawer
+        open={drawerOpen}
+        onClose={() => setDrawerOpen(false)}
+        onOpenExport={() => setExportOpen(true)}
+      />
       <main className="max-w-3xl mx-auto px-4 pt-4">{children}</main>
+      <ExportCsvModal open={exportOpen} onClose={() => setExportOpen(false)} />
       {!displayName && <UsernameOnboardingModal />}
     </div>
   );

@@ -2,7 +2,6 @@ import React, { useEffect, useState } from 'react';
 import {
   Check,
   ChevronRight,
-  Download,
   Lock,
   Palette,
   Pencil,
@@ -15,7 +14,6 @@ import { AppearanceModal } from '../components/settings/AppearanceModal';
 import { CategoryBadge } from '../components/ui/CategoryBadge';
 import { IconPicker } from '../components/ui/IconPicker';
 import { useSettings } from '../context/SettingsContext';
-import { getTodayISO } from '../lib/dateUtils';
 import { PRESET_CATEGORY_COLORS } from '../lib/icons';
 import { usePwaInstall } from '../lib/usePwaInstall';
 import type { Category } from '../types';
@@ -30,19 +28,10 @@ const CURRENCY_OPTIONS = [
   { symbol: 'C$', label: 'C$ (CAD)' },
 ];
 
-function escapeCsvField(value: string | number): string {
-  const str = String(value ?? '');
-  if (/[",\n\r]/.test(str)) {
-    return `"${str.replace(/"/g, '""')}"`;
-  }
-  return str;
-}
-
 export function SettingsPage() {
   const {
     settings,
     categories,
-    transactions,
     theme,
     amoledMode,
     accentTheme,
@@ -176,42 +165,6 @@ export function SettingsPage() {
     if (res.error) {
       setCatError(res.error);
     }
-  };
-
-  const handleExportCsv = () => {
-    const categoryNameMap = new Map(categories.map((c) => [c.id, c.name]));
-    const headers = [
-      'Date',
-      'Category',
-      'Payment Mode',
-      'Anonymous',
-      'Amount',
-      'Currency',
-      'Note',
-    ];
-    const rows = transactions.map((tx) => [
-      escapeCsvField(tx.transaction_date),
-      escapeCsvField(
-        (tx.category_id && categoryNameMap.get(tx.category_id)) || 'Other'
-      ),
-      escapeCsvField(tx.payment_mode || 'UPI'),
-      escapeCsvField(tx.is_anonymous ? 'Yes' : 'No'),
-      escapeCsvField(tx.amount),
-      escapeCsvField(settings.currency),
-      escapeCsvField(tx.note ?? ''),
-    ]);
-
-    const csv = [headers.join(','), ...rows.map((r) => r.join(','))].join('\n');
-    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-    const url = URL.createObjectURL(blob);
-
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = `spend-tracker-transactions-${getTodayISO()}.csv`;
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-    URL.revokeObjectURL(url);
   };
 
   return (
@@ -557,26 +510,6 @@ export function SettingsPage() {
           </div>
           <ChevronRight size={18} className="text-slate-400 shrink-0" />
         </button>
-
-        <div className="border-t border-slate-100 dark:border-slate-800 pt-4 flex items-center justify-between gap-4">
-          <div>
-            <p className="text-sm font-semibold text-slate-800 dark:text-slate-200">
-              Export Transactions
-            </p>
-            <p className="text-xs text-slate-500 dark:text-slate-400">
-              Download all {transactions.length} transactions as a CSV file
-            </p>
-          </div>
-          <button
-            type="button"
-            onClick={handleExportCsv}
-            disabled={transactions.length === 0}
-            className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 disabled:opacity-50 text-white text-xs font-semibold transition-colors"
-          >
-            <Download size={15} />
-            <span>Export CSV</span>
-          </button>
-        </div>
 
         <div className="border-t border-slate-100 dark:border-slate-800 pt-4 flex items-center justify-between gap-4">
           <div>

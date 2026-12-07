@@ -4,6 +4,7 @@ import {
   CheckCircle2,
   Download,
   ExternalLink,
+  FileSpreadsheet,
   Home,
   ListOrdered,
   LogOut,
@@ -20,6 +21,7 @@ import { BrandLogo } from '../ui/BrandLogo';
 interface SideDrawerProps {
   open: boolean;
   onClose: () => void;
+  onOpenExport: () => void;
 }
 
 const GITHUB_REPO_URL = 'https://github.com/mrithunjay06/spend-tracker';
@@ -32,7 +34,7 @@ const NAV_ITEMS = [
   { to: '/settings', label: 'Settings', icon: Settings, end: false },
 ];
 
-export function SideDrawer({ open, onClose }: SideDrawerProps) {
+export function SideDrawer({ open, onClose, onOpenExport }: SideDrawerProps) {
   const { user, displayName, signOut } = useAuth();
   const { canInstall, isInstalled, promptInstall } = usePwaInstall();
   const [showInstallTip, setShowInstallTip] = useState(false);
@@ -107,6 +109,18 @@ export function SideDrawer({ open, onClose }: SideDrawerProps) {
                 <span>{label}</span>
               </NavLink>
             ))}
+
+            <button
+              type="button"
+              onClick={() => {
+                onClose();
+                setTimeout(onOpenExport, 50);
+              }}
+              className="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/70 transition-colors text-left"
+            >
+              <FileSpreadsheet size={18} />
+              <span>Export CSV</span>
+            </button>
           </nav>
         </div>
 
