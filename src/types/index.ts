@@ -59,3 +59,35 @@ export interface TransactionInput {
   is_anonymous: boolean;
   transaction_date: string;
 }
+
+export interface Investment {
+  id: string;
+  user_id: string;
+  name: string;
+  category: string;
+  note: string;
+  created_at?: string;
+}
+
+export interface InvestmentInput {
+  name: string;
+  category: string;
+  note?: string;
+}
+
+export interface InvestmentEntry {
+  id: string;
+  investment_id: string;
+  user_id: string;
+  amount: number;
+  invested_date: string; // YYYY-MM-DD
+  note: string;
+  created_at?: string;
+}
+
+export interface InvestmentEntryInput {
+  investment_id: string;
+  amount: number;
+  invested_date: string;
+  note?: string;
+}

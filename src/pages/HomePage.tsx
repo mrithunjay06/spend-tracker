@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import {
   AlertTriangle,
+  ArrowLeftRight,
   ArrowRight,
   EyeOff,
   Pencil,
@@ -30,6 +31,7 @@ export function HomePage() {
   const [modalOpen, setModalOpen] = useState(false);
   const [limitModalOpen, setLimitModalOpen] = useState(false);
   const [editingTx, setEditingTx] = useState<Transaction | null>(null);
+  const [showTotalSpent, setShowTotalSpent] = useState(false);
 
   const greeting = useMemo(() => {
     const now = new Date();
@@ -205,7 +207,7 @@ export function HomePage() {
               <button
                 type="button"
                 onClick={() => setLimitModalOpen(true)}
-                className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[11px] font-semibold text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 hover:bg-emerald-500/20 border border-emerald-500/25 transition-colors"
+                className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-lg text-[11px] font-semibold text-emerald-600 dark:text-emerald-400 bg-emerald-500/12 hover:bg-emerald-500/20 transition-colors"
               >
                 <Pencil size={10} />
                 <span>Change Limit</span>
@@ -230,21 +232,58 @@ export function HomePage() {
           </span>
         </div>
 
-        {/* Remaining Balance */}
-        <div>
-          <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
-            {weekStats.remaining >= 0 ? 'Remaining Balance' : 'Over Budget By'}
-          </p>
-          <p
-            className={`text-3xl sm:text-4xl font-extrabold tracking-tight tabular-nums mt-0.5 ${
-              weekStats.remaining >= 0
-                ? 'text-slate-900 dark:text-slate-100'
-                : 'text-rose-500'
-            }`}
-          >
-            {formatCurrency(Math.abs(weekStats.remaining), settings.currency)}
-          </p>
-        </div>
+        {/* Touch-to-toggle Remaining Balance / Total Spending */}
+        <button
+          type="button"
+          onClick={() => setShowTotalSpent((prev) => !prev)}
+          aria-pressed={showTotalSpent}
+          aria-label="Toggle between remaining balance and total weekly spending"
+          className="w-full text-left rounded-2xl -mx-2 px-2 py-2 hover:bg-slate-100/70 dark:hover:bg-slate-800/50 active:scale-[0.985] transition-all duration-150 group focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
+        >
+          <div className="flex items-center justify-between gap-3">
+            <div key={showTotalSpent ? 'spent' : 'remaining'} className="animate-metric-switch min-w-0">
+              <p className="text-xs font-medium text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
+                <span>
+                  {showTotalSpent
+                    ? 'Total Spending This Week'
+                    : weekStats.remaining >= 0
+                      ? 'Remaining Balance'
+                      : 'Over Budget By'}
+                </span>
+                {showTotalSpent && (
+                  <span className="text-[11px] text-slate-400 dark:text-slate-500">
+                    of {formatCurrency(weekStats.budget, settings.currency)}
+                  </span>
+                )}
+              </p>
+              <p
+                className={`text-3xl sm:text-4xl font-extrabold tracking-tight tabular-nums mt-0.5 ${
+                  showTotalSpent
+                    ? 'text-slate-900 dark:text-slate-100'
+                    : weekStats.remaining >= 0
+                      ? 'text-slate-900 dark:text-slate-100'
+                      : 'text-rose-500'
+                }`}
+              >
+                {showTotalSpent
+                  ? formatCurrency(weekStats.weeklySpent, settings.currency)
+                  : formatCurrency(Math.abs(weekStats.remaining), settings.currency)}
+              </p>
+            </div>
+
+            <div className="shrink-0 flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-[11px] font-semibold text-slate-500 dark:text-slate-400 group-hover:text-emerald-600 dark:group-hover:text-emerald-400 transition-colors">
+              <ArrowLeftRight
+                size={13}
+                className={`transition-transform duration-300 ${
+                  showTotalSpent ? 'rotate-180 text-emerald-500' : ''
+                }`}
+              />
+              <span className="hidden sm:inline">
+                {showTotalSpent ? 'Remaining' : 'Total Spent'}
+              </span>
+            </div>
+          </div>
+        </button>
 
         {/* Dynamic Progress Bar */}
         <div className="space-y-2">
@@ -323,9 +362,9 @@ export function HomePage() {
       {/* Compact Anonymous Spending Mini-Card */}
       {(weekStats.anonymousWeekTotal > 0 ||
         weekStats.anonymousMonthTotal > 0) && (
-        <section className="flex items-center justify-between gap-3 px-4 py-3 rounded-2xl bg-violet-500/10 border border-violet-500/25">
+        <section className="flex items-center justify-between gap-3 px-4 py-3 rounded-2xl bg-violet-500/10">
           <div className="flex items-center gap-2.5 min-w-0">
-            <div className="w-8 h-8 rounded-xl bg-violet-500/15 border border-violet-500/30 flex items-center justify-center text-violet-500 shrink-0">
+            <div className="w-8 h-8 rounded-xl bg-violet-500/15 flex items-center justify-center text-violet-500 shrink-0">
               <EyeOff size={15} />
             </div>
             <div className="min-w-0">

@@ -28,10 +28,9 @@ export function CategoryBadge({
 
   return (
     <div
-      className={`${sizeClasses} flex items-center justify-center shrink-0 border`}
+      className={`${sizeClasses} flex items-center justify-center shrink-0`}
       style={{
-        backgroundColor: `${safeColor}1F`,
-        borderColor: `${safeColor}40`,
+        backgroundColor: `${safeColor}20`,
         color: safeColor,
       }}
     >

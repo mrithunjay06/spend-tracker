@@ -4,6 +4,10 @@ import { useAuth } from './AuthContext';
 import type {
   AccentTheme,
   Category,
+  Investment,
+  InvestmentEntry,
+  InvestmentEntryInput,
+  InvestmentInput,
   PaymentMode,
   SurfaceTheme,
   ThemeMode,
@@ -24,6 +28,25 @@ function normalizeTransaction(row: any): Transaction {
     note: row.note ?? '',
     payment_mode: normalizePaymentMode(row.payment_mode),
     is_anonymous: Boolean(row.is_anonymous),
+  };
+}
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+function normalizeInvestment(row: any): Investment {
+  return {
+    ...row,
+    name: row.name ?? '',
+    category: row.category || 'Mutual Fund',
+    note: row.note ?? '',
+  };
+}
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+function normalizeInvestmentEntry(row: any): InvestmentEntry {
+  return {
+    ...row,
+    amount: Number(row.amount),
+    note: row.note ?? '',
   };
 }
 
@@ -52,6 +75,9 @@ interface SettingsContextValue {
   settings: UserSettings;
   categories: Category[];
   transactions: Transaction[];
+  investments: Investment[];
+  investmentEntries: InvestmentEntry[];
+  investmentsTableReady: boolean;
   dataLoading: boolean;
   dataError: string | null;
   theme: ThemeMode;
@@ -82,6 +108,18 @@ interface SettingsContextValue {
     input: TransactionInput
   ) => Promise<{ error: string | null }>;
   deleteTransaction: (id: string) => Promise<{ error: string | null }>;
+  addInvestment: (
+    input: InvestmentInput
+  ) => Promise<{ data?: Investment; error: string | null }>;
+  updateInvestment: (
+    id: string,
+    input: InvestmentInput
+  ) => Promise<{ error: string | null }>;
+  deleteInvestment: (id: string) => Promise<{ error: string | null }>;
+  addInvestmentEntry: (
+    input: InvestmentEntryInput
+  ) => Promise<{ error: string | null }>;
+  deleteInvestmentEntry: (id: string) => Promise<{ error: string | null }>;
   refreshData: () => Promise<void>;
 }
 
@@ -235,6 +273,9 @@ export function SettingsProvider({ children }: { children: React.ReactNode }) {
   });
   const [categories, setCategories] = useState<Category[]>([]);
   const [transactions, setTransactions] = useState<Transaction[]>([]);
+  const [investments, setInvestments] = useState<Investment[]>([]);
+  const [investmentEntries, setInvestmentEntries] = useState<InvestmentEntry[]>([]);
+  const [investmentsTableReady, setInvestmentsTableReady] = useState(true);
   const [dataLoading, setDataLoading] = useState(false);
   const [dataError, setDataError] = useState<string | null>(null);
 
@@ -242,6 +283,8 @@ export function SettingsProvider({ children }: { children: React.ReactNode }) {
     if (!supabase || !user) {
       setCategories([]);
       setTransactions([]);
+      setInvestments([]);
+      setInvestmentEntries([]);
       setDataError(null);
       setDataLoading(false);
       return;
@@ -325,6 +368,41 @@ export function SettingsProvider({ children }: { children: React.ReactNode }) {
       if (txErr) throw txErr;
 
       setTransactions((txRows ?? []).map(normalizeTransaction));
+
+      // 4. Fetch investments & contribution entries (non-fatal if SQL not applied yet)
+      const [invRes, entriesRes] = await Promise.all([
+        supabase
+          .from('investments')
+          .select('*')
+          .eq('user_id', user.id)
+          .order('created_at', { ascending: false }),
+        supabase
+          .from('investment_entries')
+          .select('*')
+          .eq('user_id', user.id)
+          .order('invested_date', { ascending: false })
+          .order('created_at', { ascending: false }),
+      ]);
+
+      if (invRes.error || entriesRes.error) {
+        const errCode = invRes.error?.code || entriesRes.error?.code || '';
+        const errMsg = invRes.error?.message || entriesRes.error?.message || '';
+        if (
+          errCode === '42P01' ||
+          errCode === 'PGRST205' ||
+          errMsg.toLowerCase().includes('investments')
+        ) {
+          setInvestmentsTableReady(false);
+          setInvestments([]);
+          setInvestmentEntries([]);
+        } else {
+          throw invRes.error || entriesRes.error;
+        }
+      } else {
+        setInvestmentsTableReady(true);
+        setInvestments((invRes.data ?? []).map(normalizeInvestment));
+        setInvestmentEntries((entriesRes.data ?? []).map(normalizeInvestmentEntry));
+      }
     } catch (err) {
       const msg =
         err instanceof Error
@@ -589,12 +667,120 @@ export function SettingsProvider({ children }: { children: React.ReactNode }) {
     return { error: null };
   };
 
+  const addInvestment = async (input: InvestmentInput) => {
+    if (!supabase || !user) return { error: 'Not authenticated.' };
+
+    const { data, error } = await supabase
+      .from('investments')
+      .insert({
+        user_id: user.id,
+        name: input.name.trim(),
+        category: input.category || 'Mutual Fund',
+        note: (input.note ?? '').trim(),
+      })
+      .select('*')
+      .single();
+
+    if (error) return { error: error.message };
+
+    const normalized = normalizeInvestment(data);
+    setInvestmentsTableReady(true);
+    setInvestments((prev) => [normalized, ...prev]);
+    return { data: normalized, error: null };
+  };
+
+  const updateInvestment = async (id: string, input: InvestmentInput) => {
+    if (!supabase || !user) return { error: 'Not authenticated.' };
+
+    const { data, error } = await supabase
+      .from('investments')
+      .update({
+        name: input.name.trim(),
+        category: input.category || 'Mutual Fund',
+        note: (input.note ?? '').trim(),
+      })
+      .eq('id', id)
+      .eq('user_id', user.id)
+      .select('*')
+      .single();
+
+    if (error) return { error: error.message };
+
+    const normalized = normalizeInvestment(data);
+    setInvestments((prev) =>
+      prev.map((inv) => (inv.id === id ? normalized : inv))
+    );
+    return { error: null };
+  };
+
+  const deleteInvestment = async (id: string) => {
+    if (!supabase || !user) return { error: 'Not authenticated.' };
+
+    const { error } = await supabase
+      .from('investments')
+      .delete()
+      .eq('id', id)
+      .eq('user_id', user.id);
+
+    if (error) return { error: error.message };
+
+    setInvestments((prev) => prev.filter((inv) => inv.id !== id));
+    setInvestmentEntries((prev) =>
+      prev.filter((entry) => entry.investment_id !== id)
+    );
+    return { error: null };
+  };
+
+  const addInvestmentEntry = async (input: InvestmentEntryInput) => {
+    if (!supabase || !user) return { error: 'Not authenticated.' };
+
+    const { data, error } = await supabase
+      .from('investment_entries')
+      .insert({
+        investment_id: input.investment_id,
+        user_id: user.id,
+        amount: input.amount,
+        invested_date: input.invested_date,
+        note: (input.note ?? '').trim(),
+      })
+      .select('*')
+      .single();
+
+    if (error) return { error: error.message };
+
+    const normalized = normalizeInvestmentEntry(data);
+    setInvestmentEntries((prev) =>
+      [normalized, ...prev].sort((a, b) =>
+        b.invested_date.localeCompare(a.invested_date)
+      )
+    );
+    return { error: null };
+  };
+
+  const deleteInvestmentEntry = async (id: string) => {
+    if (!supabase || !user) return { error: 'Not authenticated.' };
+
+    const { error } = await supabase
+      .from('investment_entries')
+      .delete()
+      .eq('id', id)
+      .eq('user_id', user.id);
+
+    if (error) return { error: error.message };
+
+    setInvestmentEntries((prev) => prev.filter((entry) => entry.id !== id));
+    return { error: null };
+  };
+
   return (
     <SettingsContext.Provider
       value={{
         settings,
         categories,
         transactions,
+        investments,
+        investmentEntries,
+        investmentsTableReady,
         dataLoading,
         dataError,
         theme,
@@ -613,6 +799,11 @@ export function SettingsProvider({ children }: { children: React.ReactNode }) {
         addTransaction,
         updateTransaction,
         deleteTransaction,
+        addInvestment,
+        updateInvestment,
+        deleteInvestment,
+        addInvestmentEntry,
+        deleteInvestmentEntry,
         refreshData: loadUserData,
       }}
     >

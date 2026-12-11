@@ -9,6 +9,7 @@ import { AuthProvider, useAuth } from './context/AuthContext';
 import { SettingsProvider } from './context/SettingsContext';
 import { AnalysisPage } from './pages/AnalysisPage';
 import { HomePage } from './pages/HomePage';
+import { InvestmentsPage } from './pages/InvestmentsPage';
 import { LoginPage } from './pages/LoginPage';
 import { ProfilePage } from './pages/ProfilePage';
 import { RegisterPage } from './pages/RegisterPage';
@@ -195,6 +196,14 @@ function AppRoutes() {
         element={
           <ProtectedShell>
             <AnalysisPage />
+          </ProtectedShell>
+        }
+      />
+      <Route
+        path="/investments"
+        element={
+          <ProtectedShell>
+            <InvestmentsPage />
           </ProtectedShell>
         }
       />

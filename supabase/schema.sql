@@ -186,3 +186,77 @@ CREATE TRIGGER on_auth_user_created
   AFTER INSERT ON auth.users
   FOR EACH ROW
   EXECUTE FUNCTION public.handle_new_user();
+
+-- ==========================================
+-- 4. INVESTMENTS (Schemes & Contribution History)
+-- ==========================================
+CREATE TABLE IF NOT EXISTS public.investments (
+  id         UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  user_id    UUID NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE,
+  name       TEXT NOT NULL,
+  category   TEXT NOT NULL DEFAULT 'Mutual Fund',
+  note       TEXT NOT NULL DEFAULT '',
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE INDEX IF NOT EXISTS investments_user_idx
+  ON public.investments (user_id, created_at DESC);
+
+ALTER TABLE public.investments ENABLE ROW LEVEL SECURITY;
+
+DROP POLICY IF EXISTS "Users read own investments" ON public.investments;
+CREATE POLICY "Users read own investments"
+  ON public.investments FOR SELECT
+  USING (auth.uid() = user_id);
+
+DROP POLICY IF EXISTS "Users insert own investments" ON public.investments;
+CREATE POLICY "Users insert own investments"
+  ON public.investments FOR INSERT
+  WITH CHECK (auth.uid() = user_id);
+
+DROP POLICY IF EXISTS "Users update own investments" ON public.investments;
+CREATE POLICY "Users update own investments"
+  ON public.investments FOR UPDATE
+  USING (auth.uid() = user_id)
+  WITH CHECK (auth.uid() = user_id);
+
+DROP POLICY IF EXISTS "Users delete own investments" ON public.investments;
+CREATE POLICY "Users delete own investments"
+  ON public.investments FOR DELETE
+  USING (auth.uid() = user_id);
+
+CREATE TABLE IF NOT EXISTS public.investment_entries (
+  id            UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  investment_id UUID NOT NULL REFERENCES public.investments(id) ON DELETE CASCADE,
+  user_id       UUID NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE,
+  amount        NUMERIC(12, 2) NOT NULL CHECK (amount > 0),
+  invested_date DATE NOT NULL DEFAULT CURRENT_DATE,
+  note          TEXT NOT NULL DEFAULT '',
+  created_at    TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE INDEX IF NOT EXISTS investment_entries_user_date_idx
+  ON public.investment_entries (user_id, invested_date DESC, created_at DESC);
+
+ALTER TABLE public.investment_entries ENABLE ROW LEVEL SECURITY;
+
+DROP POLICY IF EXISTS "Users read own investment entries" ON public.investment_entries;
+CREATE POLICY "Users read own investment entries"
+  ON public.investment_entries FOR SELECT
+  USING (auth.uid() = user_id);
+
+DROP POLICY IF EXISTS "Users insert own investment entries" ON public.investment_entries;
+CREATE POLICY "Users insert own investment entries"
+  ON public.investment_entries FOR INSERT
+  WITH CHECK (auth.uid() = user_id);
+
+DROP POLICY IF EXISTS "Users update own investment entries" ON public.investment_entries;
+CREATE POLICY "Users update own investment entries"
+  ON public.investment_entries FOR UPDATE
+  USING (auth.uid() = user_id)
+  WITH CHECK (auth.uid() = user_id);
+
+DROP POLICY IF EXISTS "Users delete own investment entries" ON public.investment_entries;
+CREATE POLICY "Users delete own investment entries"
+  ON public.investment_entries FOR DELETE
+  USING (auth.uid() = user_id);
