@@ -5,6 +5,7 @@ import type {
   AccentTheme,
   Category,
   PaymentMode,
+  SurfaceTheme,
   ThemeMode,
   Transaction,
   TransactionInput,
@@ -29,6 +30,7 @@ function normalizeTransaction(row: any): Transaction {
 const THEME_STORAGE_KEY = 'spend_tracker_theme';
 const AMOLED_STORAGE_KEY = 'spend_tracker_amoled';
 const ACCENT_STORAGE_KEY = 'spend_tracker_accent';
+const SURFACE_STORAGE_KEY = 'spend_tracker_surface';
 
 const DEFAULT_CATEGORIES_SEED = [
   { name: 'Food', icon: 'utensils', color: '#F97316', is_default: false },
@@ -55,9 +57,11 @@ interface SettingsContextValue {
   theme: ThemeMode;
   amoledMode: boolean;
   accentTheme: AccentTheme;
+  surfaceTheme: SurfaceTheme;
   setThemeMode: (mode: ThemeMode) => Promise<void>;
   setAmoledMode: (enabled: boolean) => void;
   setAccentTheme: (accent: AccentTheme) => void;
+  setSurfaceTheme: (surface: SurfaceTheme) => void;
   toggleTheme: () => Promise<void>;
   updateSettings: (
     updates: Partial<Pick<UserSettings, 'weekly_budget' | 'week_start_day' | 'currency' | 'theme'>>
@@ -128,6 +132,25 @@ function getInitialAccent(): AccentTheme {
   return 'aquamarine';
 }
 
+function getInitialSurface(): SurfaceTheme {
+  try {
+    const stored = localStorage.getItem(SURFACE_STORAGE_KEY);
+    if (
+      stored === 'gray' ||
+      stored === 'blue' ||
+      stored === 'purple' ||
+      stored === 'red' ||
+      stored === 'green' ||
+      stored === 'amber'
+    ) {
+      return stored;
+    }
+  } catch {
+    // Ignore storage errors
+  }
+  return 'gray';
+}
+
 function resolveDarkMode(mode: ThemeMode): boolean {
   if (mode === 'dark') return true;
   if (mode === 'light') return false;
@@ -140,7 +163,8 @@ function resolveDarkMode(mode: ThemeMode): boolean {
 function applyThemeToDom(
   mode: ThemeMode,
   amoled: boolean,
-  accent: AccentTheme
+  accent: AccentTheme,
+  surface: SurfaceTheme
 ) {
   const root = document.documentElement;
   const isDark = resolveDarkMode(mode);
@@ -158,12 +182,22 @@ function applyThemeToDom(
   }
 
   root.dataset.accent = accent;
+  root.dataset.surface = surface;
+
+  const metaThemeColor: Record<SurfaceTheme, string> = {
+    gray: '#101012',
+    blue: '#060b19',
+    purple: '#0d0917',
+    red: '#14090c',
+    green: '#07110d',
+    amber: '#120f0a',
+  };
 
   const metaTheme = document.querySelector('meta[name="theme-color"]');
   if (metaTheme) {
     metaTheme.setAttribute(
       'content',
-      isDark ? (amoled ? '#000000' : '#0f172a') : '#f8fafc'
+      isDark ? (amoled ? '#000000' : metaThemeColor[surface]) : '#f4f4f6'
     );
   }
 
@@ -171,6 +205,7 @@ function applyThemeToDom(
     localStorage.setItem(THEME_STORAGE_KEY, mode);
     localStorage.setItem(AMOLED_STORAGE_KEY, String(amoled));
     localStorage.setItem(ACCENT_STORAGE_KEY, accent);
+    localStorage.setItem(SURFACE_STORAGE_KEY, surface);
   } catch {
     // Ignore storage errors
   }
@@ -184,11 +219,14 @@ export function SettingsProvider({ children }: { children: React.ReactNode }) {
   const [accentTheme, setAccentState] = useState<AccentTheme>(() =>
     getInitialAccent()
   );
+  const [surfaceTheme, setSurfaceState] = useState<SurfaceTheme>(() =>
+    getInitialSurface()
+  );
   const [theme, setTheme] = useState<ThemeMode>(() => getInitialTheme());
 
   useEffect(() => {
-    applyThemeToDom(theme, amoledMode, accentTheme);
-  }, [theme, amoledMode, accentTheme]);
+    applyThemeToDom(theme, amoledMode, accentTheme, surfaceTheme);
+  }, [theme, amoledMode, accentTheme, surfaceTheme]);
 
   const [settings, setSettings] = useState<UserSettings>({
     user_id: '',
@@ -305,10 +343,11 @@ export function SettingsProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     if (theme !== 'system') return;
     const media = window.matchMedia('(prefers-color-scheme: dark)');
-    const handleChange = () => applyThemeToDom('system', amoledMode, accentTheme);
+    const handleChange = () =>
+      applyThemeToDom('system', amoledMode, accentTheme, surfaceTheme);
     media.addEventListener('change', handleChange);
     return () => media.removeEventListener('change', handleChange);
-  }, [theme, amoledMode, accentTheme]);
+  }, [theme, amoledMode, accentTheme, surfaceTheme]);
 
   const updateSettings = async (
     updates: Partial<Pick<UserSettings, 'weekly_budget' | 'week_start_day' | 'currency' | 'theme'>>
@@ -360,6 +399,10 @@ export function SettingsProvider({ children }: { children: React.ReactNode }) {
 
   const setAccentTheme = (accent: AccentTheme) => {
     setAccentState(accent);
+  };
+
+  const setSurfaceTheme = (surface: SurfaceTheme) => {
+    setSurfaceState(surface);
   };
 
   const toggleTheme = async () => {
@@ -557,9 +600,11 @@ export function SettingsProvider({ children }: { children: React.ReactNode }) {
         theme,
         amoledMode,
         accentTheme,
+        surfaceTheme,
         setThemeMode,
         setAmoledMode,
         setAccentTheme,
+        setSurfaceTheme,
         toggleTheme,
         updateSettings,
         addCategory,

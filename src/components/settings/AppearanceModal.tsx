@@ -1,6 +1,6 @@
 import { useSettings } from '../../context/SettingsContext';
 import { useModalBackHandler } from '../../lib/useModalBackHandler';
-import type { AccentTheme, ThemeMode } from '../../types';
+import type { ThemeMode } from '../../types';
 
 interface AppearanceModalProps {
   open: boolean;
@@ -13,24 +13,8 @@ const THEME_OPTIONS: { id: ThemeMode; label: string }[] = [
   { id: 'system', label: 'Set by System' },
 ];
 
-const ACCENT_OPTIONS: { id: AccentTheme; label: string; color: string }[] = [
-  { id: 'aquamarine', label: 'Aquamarine', color: '#10B981' },
-  { id: 'azure', label: 'Azure Blue', color: '#0EA5E9' },
-  { id: 'lightning', label: 'Lightning', color: '#8B5CF6' },
-  { id: 'crimson', label: 'Crimson', color: '#F43F5E' },
-  { id: 'sunset', label: 'Sunset', color: '#F97316' },
-  { id: 'gold', label: 'Solar Gold', color: '#EAB308' },
-];
-
 export function AppearanceModal({ open, onClose }: AppearanceModalProps) {
-  const {
-    theme,
-    amoledMode,
-    accentTheme,
-    setThemeMode,
-    setAmoledMode,
-    setAccentTheme,
-  } = useSettings();
+  const { theme, amoledMode, setThemeMode, setAmoledMode } = useSettings();
 
   useModalBackHandler(open, onClose);
 
@@ -58,7 +42,7 @@ export function AppearanceModal({ open, onClose }: AppearanceModalProps) {
         </h2>
 
         {/* Theme Radio List */}
-        <div role="radiogroup" aria-label="Theme" className="space-y-1">
+        <div role="radiogroup" aria-label="Appearance mode" className="space-y-1">
           {THEME_OPTIONS.map(({ id, label }) => {
             const selected = theme === id;
             return (
@@ -87,46 +71,6 @@ export function AppearanceModal({ open, onClose }: AppearanceModalProps) {
               </button>
             );
           })}
-        </div>
-
-        {/* Color Theme Picker */}
-        <div className="pt-3 border-t border-slate-100 dark:border-slate-800/80 space-y-2.5">
-          <p className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-            Color Theme
-          </p>
-          <div className="grid grid-cols-3 gap-2">
-            {ACCENT_OPTIONS.map(({ id, label, color }) => {
-              const selected = accentTheme === id;
-              return (
-                <button
-                  key={id}
-                  type="button"
-                  onClick={() => setAccentTheme(id)}
-                  className={`flex flex-col items-center gap-1.5 px-2 py-2.5 rounded-2xl border text-xs font-semibold transition-all ${
-                    selected
-                      ? 'bg-slate-100 dark:bg-slate-800/80 text-slate-900 dark:text-slate-100'
-                      : 'border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800/40'
-                  }`}
-                  style={
-                    selected
-                      ? {
-                          borderColor: color,
-                          backgroundColor: `${color}1A`,
-                        }
-                      : undefined
-                  }
-                >
-                  <span
-                    className="w-5 h-5 rounded-full shadow-sm border border-white/30"
-                    style={{ backgroundColor: color }}
-                  />
-                  <span className="truncate max-w-full text-[11px]">
-                    {label}
-                  </span>
-                </button>
-              );
-            })}
-          </div>
         </div>
 
         {/* AMOLED Mode Toggle */}

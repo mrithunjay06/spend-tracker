@@ -8,6 +8,14 @@ export type AccentTheme =
   | 'sunset'
   | 'gold';
 
+export type SurfaceTheme =
+  | 'gray'
+  | 'blue'
+  | 'purple'
+  | 'red'
+  | 'green'
+  | 'amber';
+
 export type PaymentMode = 'UPI' | 'Cash' | 'Card';
 
 export const PAYMENT_MODES: PaymentMode[] = ['UPI', 'Cash', 'Card'];

@@ -39,6 +39,127 @@ html[data-accent='gold'] {
   --accent-600: 202 138 4;
 }
 
+/* Light Surface Tones */
+:root,
+html[data-surface='gray'] {
+  --surface-canvas: #f4f4f6;
+  --surface-card: #ffffff;
+  --surface-elevated: #e7e7ec;
+  --surface-header: rgba(244, 244, 246, 0.9);
+}
+
+html[data-surface='blue'] {
+  --surface-canvas: #f1f5f9;
+  --surface-card: #ffffff;
+  --surface-elevated: #e2e8f0;
+  --surface-header: rgba(241, 245, 249, 0.9);
+}
+
+html[data-surface='purple'] {
+  --surface-canvas: #f5f3ff;
+  --surface-card: #ffffff;
+  --surface-elevated: #ede9fe;
+  --surface-header: rgba(245, 243, 255, 0.9);
+}
+
+html[data-surface='red'] {
+  --surface-canvas: #fff1f2;
+  --surface-card: #ffffff;
+  --surface-elevated: #ffe4e6;
+  --surface-header: rgba(255, 241, 242, 0.9);
+}
+
+html[data-surface='green'] {
+  --surface-canvas: #ecfdf5;
+  --surface-card: #ffffff;
+  --surface-elevated: #d1fae5;
+  --surface-header: rgba(236, 253, 245, 0.9);
+}
+
+html[data-surface='amber'] {
+  --surface-canvas: #fefce8;
+  --surface-card: #ffffff;
+  --surface-elevated: #fef3c7;
+  --surface-header: rgba(254, 252, 232, 0.9);
+}
+
+/* Dark Surface Tones */
+html.dark,
+html.dark[data-surface='gray'] {
+  --surface-canvas: #101012;
+  --surface-card: #1a1a1e;
+  --surface-elevated: #242429;
+  --surface-header: rgba(16, 16, 18, 0.9);
+}
+
+html.dark[data-surface='blue'] {
+  --surface-canvas: #060b19;
+  --surface-card: #0f172a;
+  --surface-elevated: #1b263b;
+  --surface-header: rgba(6, 11, 25, 0.9);
+}
+
+html.dark[data-surface='purple'] {
+  --surface-canvas: #0d0917;
+  --surface-card: #161026;
+  --surface-elevated: #22193a;
+  --surface-header: rgba(13, 9, 23, 0.9);
+}
+
+html.dark[data-surface='red'] {
+  --surface-canvas: #14090c;
+  --surface-card: #1f1014;
+  --surface-elevated: #2c171d;
+  --surface-header: rgba(20, 9, 12, 0.9);
+}
+
+html.dark[data-surface='green'] {
+  --surface-canvas: #07110d;
+  --surface-card: #0e1d17;
+  --surface-elevated: #162b22;
+  --surface-header: rgba(7, 17, 13, 0.9);
+}
+
+html.dark[data-surface='amber'] {
+  --surface-canvas: #120f0a;
+  --surface-card: #1c1710;
+  --surface-elevated: #282117;
+  --surface-header: rgba(18, 15, 10, 0.9);
+}
+
+/* True pitch-black AMOLED mode layered cleanly with selected surface tone */
+html.dark.amoled {
+  --surface-canvas: #000000;
+  --surface-card: #0e0e11;
+  --surface-elevated: #18181d;
+  --surface-header: rgba(0, 0, 0, 0.92);
+}
+
+html.dark.amoled[data-surface='blue'] {
+  --surface-card: #090e1a;
+  --surface-elevated: #121b2e;
+}
+
+html.dark.amoled[data-surface='purple'] {
+  --surface-card: #0e0a1a;
+  --surface-elevated: #18112b;
+}
+
+html.dark.amoled[data-surface='red'] {
+  --surface-card: #14090c;
+  --surface-elevated: #211015;
+}
+
+html.dark.amoled[data-surface='green'] {
+  --surface-card: #08120e;
+  --surface-elevated: #10211a;
+}
+
+html.dark.amoled[data-surface='amber'] {
+  --surface-card: #120f09;
+  --surface-elevated: #1f1910;
+}
+
 @layer base {
   html {
     font-size: 105%;
@@ -60,29 +181,66 @@ html[data-accent='gold'] {
   }
 }
 
-/* True pitch-black AMOLED theme overrides when dark + amoled are active */
-html.dark.amoled body,
-html.dark.amoled .dark\:bg-slate-950,
-html.dark.amoled .bg-slate-950 {
-  background-color: #000000 !important;
+/* Soft borderless tonal surfaces (MoneyMate-inspired) across the app */
+html body,
+html .bg-slate-50,
+html.dark .dark\:bg-slate-950,
+html.dark .bg-slate-950 {
+  background-color: var(--surface-canvas);
 }
 
-html.dark.amoled .dark\:bg-slate-950\/85 {
-  background-color: rgba(0, 0, 0, 0.92) !important;
+html .bg-white,
+html.dark .dark\:bg-slate-900,
+html.dark .dark\:bg-slate-900\/90 {
+  background-color: var(--surface-card);
 }
 
-html.dark.amoled .dark\:bg-slate-950\/70,
-html.dark.amoled .dark\:bg-slate-950\/60,
-html.dark.amoled .dark\:bg-slate-950\/40 {
-  background-color: #050507 !important;
+html .bg-slate-50\/50,
+html .bg-slate-50\/80,
+html .bg-slate-100,
+html .bg-slate-100\/80,
+html .bg-slate-200\/70,
+html.dark .dark\:bg-slate-950\/40,
+html.dark .dark\:bg-slate-950\/60,
+html.dark .dark\:bg-slate-950\/70,
+html.dark .dark\:bg-slate-800,
+html.dark .dark\:bg-slate-800\/60,
+html.dark .dark\:bg-slate-800\/70,
+html.dark .dark\:bg-slate-800\/80 {
+  background-color: var(--surface-elevated);
 }
 
-html.dark.amoled .dark\:bg-slate-900,
-html.dark.amoled .dark\:bg-slate-900\/90 {
-  background-color: #0a0a0d !important;
+html .bg-white\/85,
+html.dark .dark\:bg-slate-950\/85 {
+  background-color: var(--surface-header);
 }
 
-html.dark.amoled .dark\:border-slate-800,
-html.dark.amoled .dark\:border-slate-800\/80 {
-  border-color: #1c1c22 !important;
+/* Remove harsh outer borders on cards, rows, pills, headers, and drawers */
+html .border-slate-100,
+html .border-slate-200,
+html .border-slate-200\/70,
+html .border-slate-200\/80,
+html.dark .dark\:border-slate-800,
+html.dark .dark\:border-slate-800\/80,
+html.dark .dark\:border-slate-700,
+html.dark .dark\:border-slate-700\/80 {
+  border-color: transparent;
+}
+
+/* Keep gentle elevation shadow on white cards in light mode since borders are hidden */
+html:not(.dark) section.bg-white,
+html:not(.dark) button.bg-white.rounded-2xl {
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+}
+
+/* Keep subtle hairline dividers inside cards/drawers ultra-soft */
+html .border-t.border-slate-100,
+html .border-b.border-slate-200 {
+  border-color: rgba(15, 23, 42, 0.06);
+}
+
+html.dark .border-t.dark\:border-slate-800,
+html.dark .border-b.dark\:border-slate-800,
+html.dark .border-t.dark\:border-slate-800\/80 {
+  border-color: rgba(255, 255, 255, 0.06);
 }

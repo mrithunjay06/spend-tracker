@@ -3,14 +3,17 @@ import {
   Check,
   ChevronRight,
   Lock,
+  Moon,
   Palette,
   Pencil,
   Plus,
   Smartphone,
+  Sun,
   Trash2,
   X,
 } from 'lucide-react';
 import { AppearanceModal } from '../components/settings/AppearanceModal';
+import { ThemeModal } from '../components/settings/ThemeModal';
 import { CategoryBadge } from '../components/ui/CategoryBadge';
 import { IconPicker } from '../components/ui/IconPicker';
 import { useSettings } from '../context/SettingsContext';
@@ -35,6 +38,7 @@ export function SettingsPage() {
     theme,
     amoledMode,
     accentTheme,
+    surfaceTheme,
     updateSettings,
     addCategory,
     updateCategory,
@@ -42,6 +46,7 @@ export function SettingsPage() {
   } = useSettings();
   const { canInstall, isInstalled, promptInstall } = usePwaInstall();
   const [appearanceOpen, setAppearanceOpen] = useState(false);
+  const [themeOpen, setThemeOpen] = useState(false);
 
   // Budget configuration state
   const [weeklyBudget, setWeeklyBudget] = useState(
@@ -468,15 +473,43 @@ export function SettingsPage() {
         </div>
       </section>
 
-      {/* Appearance & Data */}
-      <section className="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800/80 p-5 space-y-4">
-        <h2 className="text-sm font-bold text-slate-900 dark:text-slate-100">
-          Appearance & Data
+      {/* Appearance & Theme */}
+      <section className="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800/80 p-5 space-y-2">
+        <h2 className="text-sm font-bold text-slate-900 dark:text-slate-100 mb-1">
+          Personalization & App
         </h2>
 
+        {/* Section 1: Appearance (Light / Dark / System / AMOLED) */}
         <button
           type="button"
           onClick={() => setAppearanceOpen(true)}
+          className="w-full flex items-center justify-between gap-4 p-3 -mx-1 rounded-2xl hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors text-left"
+        >
+          <div className="flex items-center gap-3">
+            <div className="w-9 h-9 rounded-xl bg-emerald-500/15 border border-emerald-500/25 flex items-center justify-center text-emerald-500 shrink-0">
+              {theme === 'light' ? <Sun size={18} /> : <Moon size={18} />}
+            </div>
+            <div>
+              <p className="text-sm font-semibold text-slate-800 dark:text-slate-200">
+                Appearance
+              </p>
+              <p className="text-xs text-slate-500 dark:text-slate-400">
+                {theme === 'system'
+                  ? 'Set by System'
+                  : theme === 'dark'
+                    ? 'Dark'
+                    : 'Light'}
+                {amoledMode ? ' · AMOLED Mode' : ''}
+              </p>
+            </div>
+          </div>
+          <ChevronRight size={18} className="text-slate-400 shrink-0" />
+        </button>
+
+        {/* Section 2: Theme (Background Tone + Accent Color) */}
+        <button
+          type="button"
+          onClick={() => setThemeOpen(true)}
           className="w-full flex items-center justify-between gap-4 p-3 -mx-1 rounded-2xl hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors text-left"
         >
           <div className="flex items-center gap-3">
@@ -485,14 +518,19 @@ export function SettingsPage() {
             </div>
             <div>
               <p className="text-sm font-semibold text-slate-800 dark:text-slate-200">
-                Select Theme
+                Theme
               </p>
               <p className="text-xs text-slate-500 dark:text-slate-400">
-                {theme === 'system'
-                  ? 'Set by System'
-                  : theme === 'dark'
-                    ? 'Dark'
-                    : 'Light'}
+                {
+                  {
+                    gray: 'Neutral Gray',
+                    blue: 'Midnight Blue',
+                    purple: 'Deep Purple',
+                    red: 'Velvet Red',
+                    green: 'Forest Pine',
+                    amber: 'Warm Espresso',
+                  }[surfaceTheme]
+                }
                 {' · '}
                 {
                   {
@@ -504,7 +542,6 @@ export function SettingsPage() {
                     gold: 'Solar Gold',
                   }[accentTheme]
                 }
-                {amoledMode ? ' · AMOLED' : ''}
               </p>
             </div>
           </div>
@@ -540,6 +577,11 @@ export function SettingsPage() {
       <AppearanceModal
         open={appearanceOpen}
         onClose={() => setAppearanceOpen(false)}
+      />
+
+      <ThemeModal
+        open={themeOpen}
+        onClose={() => setThemeOpen(false)}
       />
     </div>
   );
