@@ -29,8 +29,8 @@ export function LoginPage() {
   };
 
   return (
-    <div className="min-h-[100dvh] flex items-center justify-center p-4 bg-slate-50 dark:bg-slate-950">
-      <div className="w-full max-w-md rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-6 sm:p-8 shadow-xl">
+    <div className="min-h-[100svh] flex items-center justify-center p-4 bg-slate-50 dark:bg-slate-950">
+      <div className="w-full max-w-md rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-6 sm:p-8 shadow-xl eased-hero-glow">
         <div className="flex flex-col items-center text-center mb-6">
           <div className="mb-3">
             <BrandLogo size="lg" />
@@ -86,7 +86,7 @@ export function LoginPage() {
           <button
             type="submit"
             disabled={submitting}
-            className="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 disabled:opacity-60 text-white text-sm font-semibold transition-colors shadow-sm shadow-emerald-600/20"
+            className="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 disabled:opacity-60 text-white text-sm font-semibold transition-colors shadow-sm shadow-emerald-600/20 whitespace-nowrap"
           >
             {submitting ? 'Signing in...' : 'Sign In'}
           </button>

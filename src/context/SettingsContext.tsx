@@ -223,19 +223,28 @@ function applyThemeToDom(
   root.dataset.surface = surface;
 
   const metaThemeColor: Record<SurfaceTheme, string> = {
-    gray: '#101012',
-    blue: '#060b19',
-    purple: '#0d0917',
-    red: '#14090c',
-    green: '#07110d',
-    amber: '#120f0a',
+    gray: '#0f0f0f',
+    blue: '#080e16',
+    purple: '#0d0915',
+    red: '#15080b',
+    green: '#08150f',
+    amber: '#151009',
+  };
+
+  const lightMetaColor: Record<SurfaceTheme, string> = {
+    gray: '#f5f5f5',
+    blue: '#f2f4f8',
+    purple: '#f4f2f8',
+    red: '#f8f2f3',
+    green: '#f2f8f5',
+    amber: '#f8f5f2',
   };
 
   const metaTheme = document.querySelector('meta[name="theme-color"]');
   if (metaTheme) {
     metaTheme.setAttribute(
       'content',
-      isDark ? (amoled ? '#000000' : metaThemeColor[surface]) : '#f4f4f6'
+      isDark ? (amoled ? '#000000' : metaThemeColor[surface]) : lightMetaColor[surface]
     );
   }
 

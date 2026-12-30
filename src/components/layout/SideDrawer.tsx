@@ -63,7 +63,7 @@ export function SideDrawer({ open, onClose, onOpenExport }: SideDrawerProps) {
     <div className="fixed inset-0 z-50 flex justify-start">
       {/* Backdrop */}
       <div
-        className="fixed inset-0 bg-slate-950/60 backdrop-blur-sm transition-opacity"
+        className="fixed inset-0 eased-scrim"
         onClick={onClose}
         aria-hidden="true"
       />
@@ -71,7 +71,7 @@ export function SideDrawer({ open, onClose, onOpenExport }: SideDrawerProps) {
       {/* Drawer panel */}
       <aside
         aria-label="Main navigation"
-        className="relative z-10 w-72 max-w-[85vw] h-full bg-white dark:bg-slate-900 shadow-2xl flex flex-col justify-between overflow-y-auto"
+        className="relative z-10 w-72 max-w-[85vw] h-[100svh] bg-white dark:bg-slate-900 shadow-2xl flex flex-col justify-between overflow-y-auto animate-sheet-in"
       >
         <div>
           <div className="h-14 px-4 flex items-center justify-between">
@@ -100,7 +100,7 @@ export function SideDrawer({ open, onClose, onOpenExport }: SideDrawerProps) {
                 end={end}
                 onClick={onClose}
                 className={({ isActive }) =>
-                  `flex items-center gap-3 px-3.5 py-2.5 rounded-2xl text-sm font-medium transition-colors ${
+                  `flex items-center gap-3 px-3.5 py-2.5 rounded-2xl text-sm font-medium transition-colors whitespace-nowrap ${
                     isActive
                       ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400'
                       : 'text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/70'
@@ -118,7 +118,7 @@ export function SideDrawer({ open, onClose, onOpenExport }: SideDrawerProps) {
                 onClose();
                 setTimeout(onOpenExport, 50);
               }}
-              className="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-2xl text-sm font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/70 transition-colors text-left"
+              className="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-2xl text-sm font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/70 transition-colors text-left whitespace-nowrap"
             >
               <FileSpreadsheet size={18} />
               <span>Export CSV</span>
@@ -132,7 +132,7 @@ export function SideDrawer({ open, onClose, onOpenExport }: SideDrawerProps) {
             href={GITHUB_REPO_URL}
             target="_blank"
             rel="noopener noreferrer"
-            className="w-full flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-2xl text-sm font-medium text-slate-700 dark:text-slate-200 bg-slate-100/80 dark:bg-slate-800/70 hover:bg-slate-200/80 dark:hover:bg-slate-800 transition-colors"
+            className="w-full flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-2xl text-sm font-medium text-slate-700 dark:text-slate-200 bg-slate-100/80 dark:bg-slate-800/70 hover:bg-slate-200/80 dark:hover:bg-slate-800 transition-colors whitespace-nowrap"
           >
             <span className="flex items-center gap-2.5">
               <svg
@@ -153,7 +153,7 @@ export function SideDrawer({ open, onClose, onOpenExport }: SideDrawerProps) {
               <button
                 type="button"
                 onClick={handleInstallClick}
-                className="w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-2xl text-sm font-medium text-emerald-600 dark:text-emerald-400 bg-emerald-500/12 hover:bg-emerald-500/20 transition-colors text-left"
+                className="w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-2xl text-sm font-medium text-emerald-600 dark:text-emerald-400 bg-emerald-500/12 hover:bg-emerald-500/20 transition-colors text-left whitespace-nowrap"
               >
                 <Download size={16} className="shrink-0" />
                 <span>Install App</span>
@@ -188,7 +188,7 @@ export function SideDrawer({ open, onClose, onOpenExport }: SideDrawerProps) {
           <button
             type="button"
             onClick={handleLogout}
-            className="w-full flex items-center justify-center gap-2 px-3.5 py-2.5 rounded-2xl text-sm font-medium text-rose-600 dark:text-rose-400 bg-rose-500/12 hover:bg-rose-500/20 transition-colors"
+            className="w-full flex items-center justify-center gap-2 px-3.5 py-2.5 rounded-2xl text-sm font-medium text-rose-600 dark:text-rose-400 bg-rose-500/12 hover:bg-rose-500/20 transition-colors whitespace-nowrap"
           >
             <LogOut size={16} />
             <span>Logout</span>

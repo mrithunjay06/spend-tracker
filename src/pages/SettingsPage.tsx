@@ -267,7 +267,7 @@ export function SettingsPage() {
           <button
             type="submit"
             disabled={budgetSaving}
-            className="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 disabled:opacity-60 text-white text-xs font-semibold transition-colors"
+            className="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 disabled:opacity-60 text-white text-xs font-semibold transition-colors whitespace-nowrap"
           >
             {budgetSaving ? 'Saving...' : 'Save Budget Settings'}
           </button>
@@ -288,7 +288,7 @@ export function SettingsPage() {
           <button
             type="button"
             onClick={openAddCategory}
-            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 hover:bg-emerald-500/25 border border-emerald-500/25 text-xs font-semibold transition-colors"
+            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 hover:bg-emerald-500/25 border border-emerald-500/25 text-xs font-semibold transition-colors whitespace-nowrap shrink-0"
           >
             <Plus size={15} />
             <span>Add Category</span>
@@ -398,14 +398,14 @@ export function SettingsPage() {
               <button
                 type="button"
                 onClick={() => setCatFormOpen(false)}
-                className="px-3.5 py-2 rounded-xl text-xs font-semibold text-slate-600 dark:text-slate-300 bg-slate-200/70 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700"
+                className="px-3.5 py-2 rounded-xl text-xs font-semibold text-slate-600 dark:text-slate-300 bg-slate-200/70 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 whitespace-nowrap"
               >
                 Cancel
               </button>
               <button
                 type="submit"
                 disabled={catSaving}
-                className="px-4 py-2 rounded-xl text-xs font-semibold text-white bg-emerald-600 hover:bg-emerald-500 disabled:opacity-60"
+                className="px-4 py-2 rounded-xl text-xs font-semibold text-white bg-emerald-600 hover:bg-emerald-500 disabled:opacity-60 whitespace-nowrap"
               >
                 {catSaving
                   ? 'Saving...'
@@ -483,7 +483,7 @@ export function SettingsPage() {
         <button
           type="button"
           onClick={() => setAppearanceOpen(true)}
-          className="w-full flex items-center justify-between gap-4 p-3 -mx-1 rounded-2xl hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors text-left"
+          className="w-full flex items-center justify-between gap-4 p-3 rounded-2xl hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors text-left"
         >
           <div className="flex items-center gap-3">
             <div className="w-9 h-9 rounded-xl bg-emerald-500/15 border border-emerald-500/25 flex items-center justify-center text-emerald-500 shrink-0">
@@ -510,7 +510,7 @@ export function SettingsPage() {
         <button
           type="button"
           onClick={() => setThemeOpen(true)}
-          className="w-full flex items-center justify-between gap-4 p-3 -mx-1 rounded-2xl hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors text-left"
+          className="w-full flex items-center justify-between gap-4 p-3 rounded-2xl hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors text-left"
         >
           <div className="flex items-center gap-3">
             <div className="w-9 h-9 rounded-xl bg-emerald-500/15 border border-emerald-500/25 flex items-center justify-center text-emerald-500 shrink-0">
@@ -565,7 +565,7 @@ export function SettingsPage() {
             <button
               type="button"
               onClick={promptInstall}
-              className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 text-xs font-semibold shrink-0 hover:opacity-90 transition-opacity"
+              className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 text-xs font-semibold shrink-0 hover:opacity-90 transition-opacity whitespace-nowrap"
             >
               <Smartphone size={15} />
               <span>Install App</span>

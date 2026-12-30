@@ -16,48 +16,48 @@ const SURFACE_OPTIONS: {
   {
     id: 'gray',
     label: 'Neutral Gray',
-    darkSwatch: '#1a1a1e',
-    lightSwatch: '#e4e4e7',
+    darkSwatch: '#1c1c1c',
+    lightSwatch: '#e8e8e8',
   },
   {
     id: 'blue',
     label: 'Midnight Blue',
-    darkSwatch: '#0f172a',
-    lightSwatch: '#cbd5e1',
+    darkSwatch: '#111827',
+    lightSwatch: '#e1e5ed',
   },
   {
     id: 'purple',
     label: 'Deep Purple',
-    darkSwatch: '#161026',
-    lightSwatch: '#ddd6fe',
+    darkSwatch: '#1a1226',
+    lightSwatch: '#e5e0f0',
   },
   {
     id: 'red',
     label: 'Velvet Red',
-    darkSwatch: '#1f1014',
-    lightSwatch: '#fecdd3',
+    darkSwatch: '#261217',
+    lightSwatch: '#f0e0e4',
   },
   {
     id: 'green',
     label: 'Forest Pine',
-    darkSwatch: '#0e1d17',
-    lightSwatch: '#a7f3d0',
+    darkSwatch: '#10241b',
+    lightSwatch: '#deede7',
   },
   {
     id: 'amber',
     label: 'Warm Espresso',
-    darkSwatch: '#1c1710',
-    lightSwatch: '#fde68a',
+    darkSwatch: '#251d13',
+    lightSwatch: '#eee7dd',
   },
 ];
 
 const ACCENT_OPTIONS: { id: AccentTheme; label: string; color: string }[] = [
-  { id: 'aquamarine', label: 'Aquamarine', color: '#10B981' },
-  { id: 'azure', label: 'Azure Blue', color: '#0EA5E9' },
-  { id: 'lightning', label: 'Lightning', color: '#8B5CF6' },
-  { id: 'crimson', label: 'Crimson', color: '#F43F5E' },
+  { id: 'aquamarine', label: 'Aquamarine', color: '#10B77F' },
+  { id: 'azure', label: 'Azure Blue', color: '#0EA6E9' },
+  { id: 'lightning', label: 'Lightning', color: '#8B5AF6' },
+  { id: 'crimson', label: 'Crimson', color: '#F43E5C' },
   { id: 'sunset', label: 'Sunset', color: '#F97316' },
-  { id: 'gold', label: 'Solar Gold', color: '#EAB308' },
+  { id: 'gold', label: 'Solar Gold', color: '#E7B108' },
 ];
 
 export function ThemeModal({ open, onClose }: ThemeModalProps) {
@@ -71,7 +71,7 @@ export function ThemeModal({ open, onClose }: ThemeModalProps) {
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
       <div
-        className="fixed inset-0 bg-slate-950/65 backdrop-blur-sm"
+        className="fixed inset-0 eased-scrim"
         onClick={onClose}
         aria-hidden="true"
       />
@@ -80,7 +80,7 @@ export function ThemeModal({ open, onClose }: ThemeModalProps) {
         role="dialog"
         aria-modal="true"
         aria-labelledby="theme-modal-title"
-        className="relative z-10 w-full max-w-sm rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 shadow-2xl space-y-5 max-h-[90dvh] overflow-y-auto"
+        className="relative z-10 w-full max-w-sm rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 shadow-2xl space-y-5 max-h-[90svh] overflow-y-auto animate-sheet-in"
       >
         <h2
           id="theme-modal-title"
@@ -102,7 +102,7 @@ export function ThemeModal({ open, onClose }: ThemeModalProps) {
                   key={id}
                   type="button"
                   onClick={() => setSurfaceTheme(id)}
-                  className={`flex flex-col items-center gap-1.5 px-2 py-2.5 rounded-2xl border text-xs font-semibold transition-all ${
+                  className={`flex flex-col items-center gap-1.5 px-2 py-2.5 rounded-2xl border text-xs font-semibold transition-colors ${
                     selected
                       ? 'border-emerald-500 bg-emerald-500/10 text-slate-900 dark:text-slate-100'
                       : 'border-transparent bg-slate-100 dark:bg-slate-800/60 text-slate-600 dark:text-slate-400 hover:bg-slate-200/70 dark:hover:bg-slate-800'
@@ -147,7 +147,7 @@ export function ThemeModal({ open, onClose }: ThemeModalProps) {
                   key={id}
                   type="button"
                   onClick={() => setAccentTheme(id)}
-                  className={`flex flex-col items-center gap-1.5 px-2 py-2.5 rounded-2xl border text-xs font-semibold transition-all ${
+                  className={`flex flex-col items-center gap-1.5 px-2 py-2.5 rounded-2xl border text-xs font-semibold transition-colors ${
                     selected
                       ? 'text-slate-900 dark:text-slate-100'
                       : 'border-transparent bg-slate-100 dark:bg-slate-800/60 text-slate-600 dark:text-slate-400 hover:bg-slate-200/70 dark:hover:bg-slate-800'
@@ -165,7 +165,7 @@ export function ThemeModal({ open, onClose }: ThemeModalProps) {
                     className="w-5 h-5 rounded-full shadow-sm border border-white/30"
                     style={{ backgroundColor: color }}
                   />
-                  <span className="truncate max-w-full text-[11px]">
+                  <span className="truncate whitespace-nowrap max-w-full text-[11px]">
                     {label}
                   </span>
                 </button>
@@ -178,7 +178,7 @@ export function ThemeModal({ open, onClose }: ThemeModalProps) {
           <button
             type="button"
             onClick={onClose}
-            className="px-3 py-1.5 rounded-xl text-sm font-semibold text-emerald-600 dark:text-emerald-400 hover:bg-emerald-500/10 transition-colors"
+            className="px-3 py-1.5 rounded-xl text-sm font-semibold text-emerald-600 dark:text-emerald-400 hover:bg-emerald-500/10 transition-colors whitespace-nowrap"
           >
             Cancel
           </button>

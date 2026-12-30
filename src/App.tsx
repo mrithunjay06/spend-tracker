@@ -18,7 +18,7 @@ import { TransactionsPage } from './pages/TransactionsPage';
 
 function SupabaseSetupNotice() {
   return (
-    <div className="min-h-[100dvh] flex items-center justify-center p-4 bg-slate-50 dark:bg-slate-950">
+    <div className="min-h-[100svh] flex items-center justify-center p-4 bg-slate-50 dark:bg-slate-950">
       <div className="w-full max-w-lg rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 sm:p-8 shadow-xl space-y-5">
         <div className="flex items-center gap-3">
           <div className="w-11 h-11 rounded-2xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-amber-500">
@@ -73,12 +73,12 @@ function UsernameOnboardingModal() {
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/75 backdrop-blur-sm">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 eased-scrim">
       <div
         role="dialog"
         aria-modal="true"
         aria-labelledby="username-prompt-title"
-        className="w-full max-w-sm rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 shadow-2xl space-y-4"
+        className="w-full max-w-sm rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 shadow-2xl space-y-4 animate-sheet-in"
       >
         <div className="flex items-center gap-3">
           <div className="w-10 h-10 rounded-2xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-500">
@@ -117,7 +117,7 @@ function UsernameOnboardingModal() {
           <button
             type="submit"
             disabled={saving}
-            className="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 disabled:opacity-60 text-white text-sm font-semibold transition-colors"
+            className="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 disabled:opacity-60 text-white text-sm font-semibold transition-colors whitespace-nowrap"
           >
             {saving ? 'Saving...' : 'Continue'}
           </button>
@@ -134,7 +134,7 @@ function ProtectedShell({ children }: { children: React.ReactNode }) {
 
   if (loading) {
     return (
-      <div className="min-h-[100dvh] flex flex-col items-center justify-center gap-3 bg-slate-50 dark:bg-slate-950">
+      <div className="min-h-[100svh] flex flex-col items-center justify-center gap-3 bg-slate-50 dark:bg-slate-950">
         <div className="animate-pulse">
           <BrandLogo size="lg" />
         </div>
@@ -150,7 +150,7 @@ function ProtectedShell({ children }: { children: React.ReactNode }) {
   }
 
   return (
-    <div className="min-h-[100dvh] bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100">
+    <div className="min-h-[100svh] bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100">
       <Navbar onOpenDrawer={() => setDrawerOpen(true)} />
       <SideDrawer
         open={drawerOpen}

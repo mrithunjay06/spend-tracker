@@ -50,8 +50,8 @@ export function CategoryDonutChart({
           <button
             type="button"
             onClick={() => onSelectCategory(null)}
-            className="text-xs font-semibold hover:opacity-80 transition-opacity"
-            style={{ color: selectedItem?.color || '#10B981' }}
+            className="text-xs font-semibold hover:opacity-80 transition-opacity whitespace-nowrap shrink-0"
+            style={{ color: selectedItem?.color || '#10B77F' }}
           >
             Clear filter
           </button>
@@ -72,6 +72,8 @@ export function CategoryDonutChart({
               outerRadius={88}
               paddingAngle={2.5}
               strokeWidth={0}
+              animationDuration={280}
+              animationEasing="ease-out"
               onClick={(entry: CategoryBreakdownItem) =>
                 onSelectCategory(
                   selectedCategoryId === entry.categoryId ? null : entry.categoryId
@@ -94,10 +96,10 @@ export function CategoryDonutChart({
             </Pie>
             <Tooltip
               contentStyle={{
-                backgroundColor: '#0f172a',
-                borderColor: '#1e293b',
+                backgroundColor: 'var(--surface-elevated)',
+                borderColor: 'transparent',
                 borderRadius: '12px',
-                color: '#f8fafc',
+                color: 'var(--text-strong)',
                 fontSize: '12px',
               }}
               formatter={(value) => formatCurrency(Number(value ?? 0), currency)}
@@ -129,7 +131,7 @@ export function CategoryDonutChart({
               onClick={() =>
                 onSelectCategory(isSelected ? null : item.categoryId)
               }
-              className={`w-full flex items-center justify-between gap-3 p-2.5 rounded-2xl border transition-all text-left ${
+              className={`w-full flex items-center justify-between gap-3 p-2.5 rounded-2xl border transition-colors text-left ${
                 isSelected
                   ? ''
                   : 'border-slate-100 dark:border-slate-800/80 hover:bg-slate-50 dark:hover:bg-slate-800/50'
@@ -157,9 +159,9 @@ export function CategoryDonutChart({
                   </div>
                   <div className="w-28 sm:w-36 h-1.5 rounded-full bg-slate-100 dark:bg-slate-800 mt-1.5 overflow-hidden">
                     <div
-                      className="h-full rounded-full"
+                      className="h-full w-full rounded-full origin-left transition-transform duration-300 ease-out will-change-transform"
                       style={{
-                        width: `${Math.min(100, item.percentage)}%`,
+                        transform: `scaleX(${Math.min(1, Math.max(0, item.percentage / 100))})`,
                         backgroundColor: item.color,
                       }}
                     />

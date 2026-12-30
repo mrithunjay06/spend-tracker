@@ -18,7 +18,7 @@ export function IconPicker({ value, color, onChange }: IconPickerProps) {
             title={label}
             aria-label={label}
             onClick={() => onChange(id)}
-            className={`flex items-center justify-center h-10 rounded-xl border transition-all ${
+            className={`flex items-center justify-center h-10 rounded-xl border transition-[transform,background-color] duration-150 ${
               selected
                 ? 'ring-2 ring-offset-1 ring-offset-white dark:ring-offset-slate-900 scale-105'
                 : 'border-slate-200 dark:border-slate-700/80 bg-slate-50 dark:bg-slate-800/60 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'

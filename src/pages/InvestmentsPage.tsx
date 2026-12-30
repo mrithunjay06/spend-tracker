@@ -271,7 +271,7 @@ export function InvestmentsPage() {
         <button
           type="button"
           onClick={openAddSchemeModal}
-          className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-2xl bg-emerald-600 hover:bg-emerald-500 active:scale-[0.98] text-white text-sm font-semibold shadow-sm transition-all shrink-0"
+          className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-2xl bg-emerald-600 hover:bg-emerald-500 active:scale-[0.98] text-white text-sm font-semibold shadow-sm transition-[transform,background-color] duration-150 shrink-0 whitespace-nowrap"
         >
           <Plus size={16} strokeWidth={2.4} />
           <span>Add Scheme</span>
@@ -294,7 +294,7 @@ export function InvestmentsPage() {
       )}
 
       {/* Portfolio Hero Card */}
-      <section className="rounded-3xl bg-white dark:bg-slate-900 p-5 sm:p-6 shadow-sm space-y-4">
+      <section className="rounded-3xl bg-white dark:bg-slate-900 p-5 sm:p-6 shadow-sm space-y-4 eased-hero-glow">
         <div className="flex items-center justify-between gap-3">
           <div>
             <p className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
@@ -363,7 +363,7 @@ export function InvestmentsPage() {
             <button
               type="button"
               onClick={openAddSchemeModal}
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold transition-colors"
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold transition-colors whitespace-nowrap"
             >
               <Plus size={14} />
               <span>Create First Scheme</span>
@@ -382,7 +382,7 @@ export function InvestmentsPage() {
                   key={scheme.id}
                   type="button"
                   onClick={() => handleSelectScheme(scheme.id)}
-                  className="w-full flex items-center justify-between gap-3 p-4 rounded-2xl bg-white dark:bg-slate-900 hover:bg-slate-100/70 dark:hover:bg-slate-800/70 active:scale-[0.99] transition-all text-left shadow-sm"
+                  className="w-full flex items-center justify-between gap-3 p-4 rounded-2xl bg-white dark:bg-slate-900 hover:bg-slate-100/70 dark:hover:bg-slate-800/70 active:scale-[0.99] transition-[transform,background-color] duration-150 text-left shadow-sm"
                 >
                   <div className="flex items-center gap-3 min-w-0">
                     <div
@@ -444,11 +444,11 @@ export function InvestmentsPage() {
       {/* Add / Edit Scheme Modal */}
       {schemeModalOpen && (
         <div
-          className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-slate-950/70 backdrop-blur-sm p-0 sm:p-4"
+          className="fixed inset-0 z-50 flex items-end sm:items-center justify-center eased-scrim p-0 sm:p-4"
           onClick={closeSchemeModal}
         >
           <div
-            className="w-full sm:max-w-md rounded-t-3xl sm:rounded-3xl bg-white dark:bg-slate-900 p-5 sm:p-6 shadow-2xl space-y-4 max-h-[90dvh] overflow-y-auto"
+            className="w-full sm:max-w-md rounded-t-3xl sm:rounded-3xl bg-white dark:bg-slate-900 p-5 sm:p-6 shadow-2xl space-y-4 max-h-[90svh] overflow-y-auto animate-sheet-in"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between">
@@ -503,7 +503,7 @@ export function InvestmentsPage() {
                         key={label}
                         type="button"
                         onClick={() => setSchemeCategory(label)}
-                        className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition-all ${
+                        className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition-colors whitespace-nowrap ${
                           active
                             ? 'shadow-sm'
                             : 'bg-slate-100 dark:bg-slate-800/70 text-slate-600 dark:text-slate-300 hover:bg-slate-200/70 dark:hover:bg-slate-800'
@@ -545,7 +545,7 @@ export function InvestmentsPage() {
               <button
                 type="submit"
                 disabled={schemeSaving}
-                className="w-full py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-500 disabled:opacity-50 text-white font-semibold text-sm shadow-sm transition-colors"
+                className="w-full py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-500 disabled:opacity-50 text-white font-semibold text-sm shadow-sm transition-colors whitespace-nowrap"
               >
                 {schemeSaving
                   ? 'Saving...'
@@ -561,11 +561,11 @@ export function InvestmentsPage() {
       {/* Scheme Detail & History Modal */}
       {selectedScheme && (
         <div
-          className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-slate-950/70 backdrop-blur-sm p-0 sm:p-4"
+          className="fixed inset-0 z-50 flex items-end sm:items-center justify-center eased-scrim p-0 sm:p-4"
           onClick={closeDetailModal}
         >
           <div
-            className="w-full sm:max-w-lg rounded-t-3xl sm:rounded-3xl bg-white dark:bg-slate-900 p-5 sm:p-6 shadow-2xl space-y-5 max-h-[92dvh] overflow-y-auto"
+            className="w-full sm:max-w-lg rounded-t-3xl sm:rounded-3xl bg-white dark:bg-slate-900 p-5 sm:p-6 shadow-2xl space-y-5 max-h-[92svh] overflow-y-auto animate-sheet-in"
             onClick={(e) => e.stopPropagation()}
           >
             {/* Header */}
@@ -687,7 +687,7 @@ export function InvestmentsPage() {
                 <button
                   type="submit"
                   disabled={entrySaving}
-                  className="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 disabled:opacity-50 text-white text-xs font-semibold inline-flex items-center gap-1 shrink-0 transition-colors"
+                  className="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 disabled:opacity-50 text-white text-xs font-semibold inline-flex items-center gap-1 shrink-0 transition-colors whitespace-nowrap"
                 >
                   <Plus size={14} />
                   <span>{entrySaving ? 'Adding...' : 'Add'}</span>
@@ -749,7 +749,7 @@ export function InvestmentsPage() {
                 <button
                   type="button"
                   onClick={() => setConfirmDeleteScheme(true)}
-                  className="text-xs font-semibold text-rose-500 hover:text-rose-400 inline-flex items-center gap-1.5 py-1.5 px-2 rounded-lg hover:bg-rose-500/10 transition-colors"
+                  className="text-xs font-semibold text-rose-500 hover:text-rose-400 inline-flex items-center gap-1.5 py-1.5 px-2 rounded-lg hover:bg-rose-500/10 transition-colors whitespace-nowrap"
                 >
                   <Trash2 size={13} />
                   <span>Delete Scheme</span>
@@ -763,14 +763,14 @@ export function InvestmentsPage() {
                     <button
                       type="button"
                       onClick={() => setConfirmDeleteScheme(false)}
-                      className="px-2.5 py-1 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-300 bg-white dark:bg-slate-800"
+                      className="px-2.5 py-1 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-300 bg-white dark:bg-slate-800 whitespace-nowrap"
                     >
                       Cancel
                     </button>
                     <button
                       type="button"
                       onClick={handleDeleteScheme}
-                      className="px-2.5 py-1 rounded-lg text-xs font-semibold text-white bg-rose-600 hover:bg-rose-500"
+                      className="px-2.5 py-1 rounded-lg text-xs font-semibold text-white bg-rose-600 hover:bg-rose-500 whitespace-nowrap"
                     >
                       Delete
                     </button>

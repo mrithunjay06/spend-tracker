@@ -161,7 +161,7 @@ export function ProfilePage() {
           <button
             type="submit"
             disabled={nameSaving}
-            className="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 disabled:opacity-60 text-white text-xs font-semibold transition-colors"
+            className="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 disabled:opacity-60 text-white text-xs font-semibold transition-colors whitespace-nowrap"
           >
             {nameSaving ? 'Saving...' : 'Save Name'}
           </button>
@@ -216,7 +216,7 @@ export function ProfilePage() {
           <button
             type="submit"
             disabled={pwSaving}
-            className="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 disabled:opacity-60 text-white text-xs font-semibold transition-colors"
+            className="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 disabled:opacity-60 text-white text-xs font-semibold transition-colors whitespace-nowrap"
           >
             {pwSaving ? 'Updating...' : 'Update Password'}
           </button>
@@ -236,7 +236,7 @@ export function ProfilePage() {
         <button
           type="button"
           onClick={signOut}
-          className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-semibold text-rose-600 dark:text-rose-400 bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/20 transition-colors"
+          className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-semibold text-rose-600 dark:text-rose-400 bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/20 transition-colors whitespace-nowrap shrink-0"
         >
           <LogOut size={15} />
           <span>Logout</span>

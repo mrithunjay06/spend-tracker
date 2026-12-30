@@ -23,7 +23,7 @@ export function AppearanceModal({ open, onClose }: AppearanceModalProps) {
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
       <div
-        className="fixed inset-0 bg-slate-950/65 backdrop-blur-sm"
+        className="fixed inset-0 eased-scrim"
         onClick={onClose}
         aria-hidden="true"
       />
@@ -32,7 +32,7 @@ export function AppearanceModal({ open, onClose }: AppearanceModalProps) {
         role="dialog"
         aria-modal="true"
         aria-labelledby="appearance-modal-title"
-        className="relative z-10 w-full max-w-sm rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 shadow-2xl space-y-5"
+        className="relative z-10 w-full max-w-sm rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 shadow-2xl space-y-5 max-h-[90svh] overflow-y-auto animate-sheet-in"
       >
         <h2
           id="appearance-modal-title"
@@ -108,7 +108,7 @@ export function AppearanceModal({ open, onClose }: AppearanceModalProps) {
           <button
             type="button"
             onClick={onClose}
-            className="px-3 py-1.5 rounded-xl text-sm font-semibold text-emerald-600 dark:text-emerald-400 hover:bg-emerald-500/10 transition-colors"
+            className="px-3 py-1.5 rounded-xl text-sm font-semibold text-emerald-600 dark:text-emerald-400 hover:bg-emerald-500/10 transition-colors whitespace-nowrap"
           >
             Cancel
           </button>

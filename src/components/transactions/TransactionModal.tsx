@@ -129,7 +129,7 @@ export function TransactionModal({
   return (
     <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4">
       <div
-        className="fixed inset-0 bg-slate-950/65 backdrop-blur-sm"
+        className="fixed inset-0 eased-scrim"
         onClick={onClose}
         aria-hidden="true"
       />
@@ -138,7 +138,7 @@ export function TransactionModal({
         role="dialog"
         aria-modal="true"
         aria-labelledby="tx-modal-title"
-        className="relative z-10 w-full sm:max-w-md bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-t-3xl sm:rounded-3xl shadow-2xl overflow-hidden max-h-[92vh] flex flex-col"
+        className="relative z-10 w-full sm:max-w-md bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-t-3xl sm:rounded-3xl shadow-2xl overflow-hidden max-h-[92svh] flex flex-col animate-sheet-in"
       >
         <div className="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
           <h2
@@ -206,7 +206,7 @@ export function TransactionModal({
                     key={cat.id}
                     type="button"
                     onClick={() => setCategoryId(cat.id)}
-                    className={`flex items-center gap-2 px-2.5 py-2.5 rounded-xl text-xs font-semibold transition-all text-left ${
+                    className={`flex items-center gap-2 px-2.5 py-2.5 rounded-xl text-xs font-semibold transition-colors text-left whitespace-nowrap ${
                       selected
                         ? 'shadow-sm'
                         : 'bg-slate-50/80 dark:bg-slate-950/60 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/80'
@@ -247,7 +247,7 @@ export function TransactionModal({
                     key={mode}
                     type="button"
                     onClick={() => setPaymentMode(mode)}
-                    className={`flex items-center justify-center gap-1.5 py-2 rounded-xl text-xs font-semibold transition-all ${
+                    className={`flex items-center justify-center gap-1.5 py-2 rounded-xl text-xs font-semibold transition-colors whitespace-nowrap ${
                       active
                         ? 'bg-emerald-600 text-white shadow-sm'
                         : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
@@ -345,7 +345,7 @@ export function TransactionModal({
                 type="button"
                 disabled={saving}
                 onClick={handleDelete}
-                className={`px-3.5 py-2.5 rounded-xl text-sm font-semibold flex items-center gap-1.5 transition-colors ${
+                className={`px-3.5 py-2.5 rounded-xl text-sm font-semibold flex items-center gap-1.5 transition-colors whitespace-nowrap shrink-0 ${
                   confirmDelete
                     ? 'bg-rose-600 text-white hover:bg-rose-700'
                     : 'bg-rose-500/10 text-rose-600 dark:text-rose-400 hover:bg-rose-500/20 border border-rose-500/20'
@@ -360,7 +360,7 @@ export function TransactionModal({
               type="button"
               onClick={onClose}
               disabled={saving}
-              className="flex-1 px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-700 dark:text-slate-300 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors"
+              className="flex-1 px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-700 dark:text-slate-300 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors whitespace-nowrap"
             >
               Cancel
             </button>
@@ -368,7 +368,7 @@ export function TransactionModal({
             <button
               type="submit"
               disabled={saving}
-              className="flex-[1.4] px-4 py-2.5 rounded-xl text-sm font-semibold text-white bg-emerald-600 hover:bg-emerald-500 disabled:opacity-60 transition-colors shadow-sm shadow-emerald-600/20"
+              className="flex-[1.4] px-4 py-2.5 rounded-xl text-sm font-semibold text-white bg-emerald-600 hover:bg-emerald-500 disabled:opacity-60 transition-colors shadow-sm shadow-emerald-600/20 whitespace-nowrap"
             >
               {saving
                 ? 'Saving...'

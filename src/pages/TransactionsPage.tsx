@@ -113,7 +113,7 @@ export function TransactionsPage() {
 
   return (
     <div className="space-y-5 pb-24">
-      <div className="flex flex-wrap items-center justify-between gap-3">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
           <h1 className="text-xl font-bold text-slate-900 dark:text-slate-100">
             Transactions
@@ -128,7 +128,7 @@ export function TransactionsPage() {
         </div>
 
         {/* 3-way Visibility Filter (All | Regular | Anonymous) */}
-        <div className="inline-flex p-1 rounded-2xl bg-slate-200/70 dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
+        <div className="grid grid-cols-3 sm:inline-flex p-1 rounded-2xl bg-slate-200/70 dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
           {(
             [
               { id: 'all', label: 'All' },
@@ -142,7 +142,7 @@ export function TransactionsPage() {
                 key={opt.id}
                 type="button"
                 onClick={() => setVisibilityFilter(opt.id)}
-                className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition-all ${
+                className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition-colors whitespace-nowrap ${
                   active
                     ? 'bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 shadow-sm'
                     : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
@@ -215,7 +215,7 @@ export function TransactionsPage() {
               onClick={() =>
                 setSortMode((prev) => (prev === 'newest' ? 'highest' : 'newest'))
               }
-              className="flex items-center gap-1.5 px-3 py-2.5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors shrink-0"
+              className="flex items-center gap-1.5 px-3 py-2.5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors shrink-0 whitespace-nowrap"
             >
               <ArrowDownUp size={14} />
               <span>{sortMode === 'newest' ? 'Newest' : 'Highest'}</span>
@@ -293,7 +293,7 @@ export function TransactionsPage() {
         <div className="space-y-5">
           {groupedByDate.map((group) => (
             <div key={group.date} className="space-y-2">
-              <div className="flex items-center justify-between px-1">
+              <div className="flex items-center justify-between">
                 <h2 className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
                   {group.label}
                 </h2>
@@ -344,7 +344,7 @@ export function TransactionsPage() {
           setEditingTx(null);
           setModalOpen(true);
         }}
-        className="fixed bottom-6 right-6 z-40 px-4 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 active:scale-95 text-white shadow-lg shadow-emerald-600/35 flex items-center gap-2 text-sm font-semibold transition-all"
+        className="fixed bottom-6 right-6 z-40 px-4 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 active:scale-95 text-white shadow-lg shadow-emerald-600/35 flex items-center gap-2 text-sm font-semibold transition-[transform,background-color] duration-150 whitespace-nowrap"
       >
         <Plus size={18} strokeWidth={2.5} />
         <span>Add Transaction</span>

@@ -291,8 +291,8 @@ export function AnalysisPage() {
 
       {/* Timeframe & Scope Selectors */}
       <div className="space-y-2.5">
-        <div className="flex flex-wrap items-center justify-between gap-2.5">
-          <div className="inline-flex p-1 rounded-2xl bg-slate-200/70 dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+          <div className="grid grid-cols-3 sm:inline-flex p-1 rounded-2xl bg-slate-200/70 dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
             {(
               [
                 { id: 'daily', label: 'Daily' },
@@ -306,7 +306,7 @@ export function AnalysisPage() {
                   key={tab.id}
                   type="button"
                   onClick={() => handleTimeframeChange(tab.id)}
-                  className={`px-4 py-1.5 rounded-xl text-xs font-semibold transition-all ${
+                  className={`px-4 py-1.5 rounded-xl text-xs font-semibold transition-colors whitespace-nowrap ${
                     active
                       ? 'bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 shadow-sm'
                       : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
@@ -318,9 +318,9 @@ export function AnalysisPage() {
             })}
           </div>
 
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex items-center gap-2">
             {/* Regular | Anonymous | Combined Toggle */}
-            <div className="inline-flex p-1 rounded-2xl bg-slate-200/70 dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
+            <div className="grid grid-cols-3 sm:inline-flex flex-1 sm:flex-initial p-1 rounded-2xl bg-slate-200/70 dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
               {(
                 [
                   { id: 'regular', label: 'Regular' },
@@ -337,7 +337,7 @@ export function AnalysisPage() {
                       setVisibilityScope(opt.id);
                       setSelectedCategoryId(null);
                     }}
-                    className={`px-2.5 py-1.5 rounded-xl text-xs font-semibold transition-all ${
+                    className={`px-2.5 py-1.5 rounded-xl text-xs font-semibold transition-colors whitespace-nowrap ${
                       active
                         ? 'bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 shadow-sm'
                         : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
@@ -404,7 +404,7 @@ export function AnalysisPage() {
                     setSelectedDayDate(getTodayISO());
                     setSelectedCategoryId(null);
                   }}
-                  className="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/25 hover:bg-emerald-500/25 transition-colors"
+                  className="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/25 hover:bg-emerald-500/25 transition-colors whitespace-nowrap shrink-0"
                 >
                   Today
                 </button>
@@ -473,7 +473,7 @@ export function AnalysisPage() {
                     setSelectedWeekDate(getTodayISO());
                     setSelectedCategoryId(null);
                   }}
-                  className="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/25 hover:bg-emerald-500/25 transition-colors"
+                  className="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/25 hover:bg-emerald-500/25 transition-colors whitespace-nowrap shrink-0"
                 >
                   Current Week
                 </button>
@@ -576,7 +576,7 @@ export function AnalysisPage() {
                   backgroundColor: item.color,
                 }}
                 title={`${item.mode}: ${item.percentage.toFixed(1)}%`}
-                className="h-full transition-all duration-500"
+                className="h-full transition-[width] duration-300 ease-out"
               />
             ) : null
           )}
@@ -631,7 +631,7 @@ export function AnalysisPage() {
       {/* Filtered Transactions when a Category is Clicked */}
       {selectedCategoryId && (
         <section className="space-y-2.5">
-          <div className="flex items-center justify-between px-1">
+          <div className="flex items-center justify-between">
             <h3 className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
               {categoryMap.get(selectedCategoryId)?.name ?? 'Category'}{' '}
               Transactions ({highlightedTransactions.length})

@@ -112,7 +112,7 @@ export function ExportCsvModal({ open, onClose }: ExportCsvModalProps) {
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
       <div
-        className="fixed inset-0 bg-slate-950/65 backdrop-blur-sm"
+        className="fixed inset-0 eased-scrim"
         onClick={onClose}
         aria-hidden="true"
       />
@@ -121,7 +121,7 @@ export function ExportCsvModal({ open, onClose }: ExportCsvModalProps) {
         role="dialog"
         aria-modal="true"
         aria-labelledby="export-csv-modal-title"
-        className="relative z-10 w-full max-w-md rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 shadow-2xl space-y-5"
+        className="relative z-10 w-full max-w-md rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 shadow-2xl space-y-5 max-h-[90svh] overflow-y-auto animate-sheet-in"
       >
         <div className="flex items-center justify-between">
           <div>
@@ -146,7 +146,7 @@ export function ExportCsvModal({ open, onClose }: ExportCsvModalProps) {
         </div>
 
         {/* Quick Range Presets */}
-        <div className="flex flex-wrap gap-2">
+        <div className="grid grid-cols-3 gap-2">
           {(
             [
               { id: 'week', label: 'This Week' },
@@ -158,7 +158,7 @@ export function ExportCsvModal({ open, onClose }: ExportCsvModalProps) {
               key={id}
               type="button"
               onClick={() => applyPreset(id)}
-              className="px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors"
+              className="px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors whitespace-nowrap"
             >
               {label}
             </button>
@@ -218,7 +218,7 @@ export function ExportCsvModal({ open, onClose }: ExportCsvModalProps) {
           <button
             type="button"
             onClick={onClose}
-            className="flex-1 px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-700 dark:text-slate-300 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors"
+            className="flex-1 px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-700 dark:text-slate-300 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors whitespace-nowrap"
           >
             Cancel
           </button>
@@ -226,7 +226,7 @@ export function ExportCsvModal({ open, onClose }: ExportCsvModalProps) {
             type="button"
             disabled={isInvalidRange || matchingTransactions.length === 0}
             onClick={handleDownload}
-            className="flex-[1.3] inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold text-white bg-emerald-600 hover:bg-emerald-500 disabled:opacity-50 transition-colors"
+            className="flex-[1.3] inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold text-white bg-emerald-600 hover:bg-emerald-500 disabled:opacity-50 transition-colors whitespace-nowrap"
           >
             <Download size={16} />
             <span>Download CSV</span>

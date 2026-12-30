@@ -33,7 +33,7 @@ export function GoogleSignInButton({ onError }: GoogleSignInButtonProps) {
         type="button"
         disabled={loading}
         onClick={handleClick}
-        className="w-full flex items-center justify-center gap-2.5 px-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 hover:bg-slate-100 dark:hover:bg-slate-800/80 text-sm font-semibold text-slate-800 dark:text-slate-100 disabled:opacity-60 transition-colors"
+        className="w-full flex items-center justify-center gap-2.5 px-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 hover:bg-slate-100 dark:hover:bg-slate-800/80 text-sm font-semibold text-slate-800 dark:text-slate-100 disabled:opacity-60 transition-colors whitespace-nowrap"
       >
         <svg className="w-4 h-4 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
           <path
