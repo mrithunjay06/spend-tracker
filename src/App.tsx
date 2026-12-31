@@ -192,6 +192,7 @@ function ProtectedShell({ children }: { children: React.ReactNode }) {
   }, [currentTabIdx]);
 
   // Instagram-style live horizontal swipe gesture across primary tabs
+  const shellContainerRef = useRef<HTMLDivElement>(null);
   const swipeContainerRef = useRef<HTMLElement>(null);
   const touchStateRef = useRef<{
     active: boolean;
@@ -209,7 +210,7 @@ function ProtectedShell({ children }: { children: React.ReactNode }) {
     axisLock: null,
   });
 
-  const handleTouchStart = (e: React.TouchEvent<HTMLElement>) => {
+  const handleTouchStart = (e: React.TouchEvent<HTMLDivElement>) => {
     if (currentTabIdx === -1 || drawerOpen || addTxOpen || e.touches.length !== 1) {
       return;
     }
@@ -219,9 +220,9 @@ function ProtectedShell({ children }: { children: React.ReactNode }) {
     const target = e.target as HTMLElement | null;
     if (
       target?.closest(
-        'input, textarea, select, .recharts-wrapper, [data-no-swipe]'
+        'header, nav, input, textarea, select, .recharts-wrapper, [data-no-swipe]'
       ) ||
-      hasHorizontalScrollAncestor(target, swipeContainerRef.current)
+      hasHorizontalScrollAncestor(target, shellContainerRef.current)
     ) {
       return;
     }
@@ -237,7 +238,7 @@ function ProtectedShell({ children }: { children: React.ReactNode }) {
     };
   };
 
-  const handleTouchMove = (e: React.TouchEvent<HTMLElement>) => {
+  const handleTouchMove = (e: React.TouchEvent<HTMLDivElement>) => {
     const state = touchStateRef.current;
     if (!state.active || e.touches.length !== 1) return;
 
@@ -333,7 +334,14 @@ function ProtectedShell({ children }: { children: React.ReactNode }) {
   }
 
   return (
-    <div className="min-h-[100svh] overflow-x-hidden bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100">
+    <div
+      ref={shellContainerRef}
+      onTouchStart={handleTouchStart}
+      onTouchMove={handleTouchMove}
+      onTouchEnd={handleTouchEnd}
+      onTouchCancel={handleTouchEnd}
+      className="min-h-[100svh] overflow-x-hidden touch-pan-y bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100"
+    >
       <Navbar onOpenDrawer={() => setDrawerOpen(true)} />
       {navigationStyle === 'drawer' && (
         <SideDrawer open={drawerOpen} onClose={() => setDrawerOpen(false)} />
@@ -341,11 +349,7 @@ function ProtectedShell({ children }: { children: React.ReactNode }) {
       <main
         ref={swipeContainerRef}
         key={location.pathname}
-        onTouchStart={handleTouchStart}
-        onTouchMove={handleTouchMove}
-        onTouchEnd={handleTouchEnd}
-        onTouchCancel={handleTouchEnd}
-        className={`max-w-3xl mx-auto px-4 pt-4 touch-pan-y ${enterAnimationClass} ${
+        className={`max-w-3xl mx-auto min-h-[calc(100svh-3.5rem)] px-4 pt-4 ${enterAnimationClass} ${
           navigationStyle === 'pill' ? 'pb-36' : 'pb-24'
         }`}
       >
