@@ -1,10 +1,18 @@
-import React, { useState } from 'react';
-import { HashRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom';
-import { Database, User } from 'lucide-react';
+import React, { useEffect, useRef, useState } from 'react';
+import {
+  HashRouter,
+  Navigate,
+  Route,
+  Routes,
+  useLocation,
+  useNavigate,
+} from 'react-router-dom';
+import { Database, Plus, User } from 'lucide-react';
 import { BrandLogo } from './components/ui/BrandLogo';
 import { BottomPillNav } from './components/layout/BottomPillNav';
 import { Navbar } from './components/layout/Navbar';
 import { SideDrawer } from './components/layout/SideDrawer';
+import { TransactionModal } from './components/transactions/TransactionModal';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { SettingsProvider, useSettings } from './context/SettingsContext';
 import { AnalysisPage } from './pages/AnalysisPage';
@@ -127,11 +135,185 @@ function UsernameOnboardingModal() {
   );
 }
 
+const TAB_ROUTES = ['/', '/transactions', '/analysis', '/investments', '/profile'] as const;
+
+function getTabIndex(pathname: string): number {
+  if (pathname === '/') return 0;
+  if (pathname.startsWith('/transactions')) return 1;
+  if (pathname.startsWith('/analysis')) return 2;
+  if (pathname.startsWith('/investments')) return 3;
+  if (pathname.startsWith('/profile')) return 4;
+  return -1;
+}
+
+function hasHorizontalScrollAncestor(
+  target: EventTarget | null,
+  boundary: HTMLElement | null
+): boolean {
+  let el = target instanceof HTMLElement ? target : null;
+  while (el && el !== boundary) {
+    const style = window.getComputedStyle(el);
+    if (
+      (style.overflowX === 'auto' || style.overflowX === 'scroll') &&
+      el.scrollWidth > el.clientWidth + 2
+    ) {
+      return true;
+    }
+    el = el.parentElement;
+  }
+  return false;
+}
+
 function ProtectedShell({ children }: { children: React.ReactNode }) {
   const { user, displayName, loading } = useAuth();
   const { navigationStyle } = useSettings();
   const location = useLocation();
+  const navigate = useNavigate();
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const [addTxOpen, setAddTxOpen] = useState(false);
+
+  const currentTabIdx = getTabIndex(location.pathname);
+  const prevTabIdxRef = useRef<number>(currentTabIdx);
+
+  let enterAnimationClass = 'animate-page-enter';
+  if (
+    prevTabIdxRef.current !== -1 &&
+    currentTabIdx !== -1 &&
+    prevTabIdxRef.current !== currentTabIdx
+  ) {
+    enterAnimationClass =
+      currentTabIdx > prevTabIdxRef.current
+        ? 'animate-slide-from-right'
+        : 'animate-slide-from-left';
+  }
+
+  useEffect(() => {
+    prevTabIdxRef.current = currentTabIdx;
+  }, [currentTabIdx]);
+
+  // Instagram-style live horizontal swipe gesture across primary tabs
+  const swipeContainerRef = useRef<HTMLElement>(null);
+  const touchStateRef = useRef<{
+    active: boolean;
+    startX: number;
+    startY: number;
+    startTime: number;
+    dx: number;
+    axisLock: 'x' | 'y' | null;
+  }>({
+    active: false,
+    startX: 0,
+    startY: 0,
+    startTime: 0,
+    dx: 0,
+    axisLock: null,
+  });
+
+  const handleTouchStart = (e: React.TouchEvent<HTMLElement>) => {
+    if (currentTabIdx === -1 || drawerOpen || addTxOpen || e.touches.length !== 1) {
+      return;
+    }
+    if (document.querySelector('[role="dialog"]')) {
+      return;
+    }
+    const target = e.target as HTMLElement | null;
+    if (
+      target?.closest(
+        'input, textarea, select, .recharts-wrapper, [data-no-swipe]'
+      ) ||
+      hasHorizontalScrollAncestor(target, swipeContainerRef.current)
+    ) {
+      return;
+    }
+
+    const touch = e.touches[0];
+    touchStateRef.current = {
+      active: true,
+      startX: touch.clientX,
+      startY: touch.clientY,
+      startTime: performance.now(),
+      dx: 0,
+      axisLock: null,
+    };
+  };
+
+  const handleTouchMove = (e: React.TouchEvent<HTMLElement>) => {
+    const state = touchStateRef.current;
+    if (!state.active || e.touches.length !== 1) return;
+
+    const touch = e.touches[0];
+    const dx = touch.clientX - state.startX;
+    const dy = touch.clientY - state.startY;
+    state.dx = dx;
+
+    if (state.axisLock === null) {
+      if (Math.max(Math.abs(dx), Math.abs(dy)) < 10) return;
+      state.axisLock = Math.abs(dx) > Math.abs(dy) * 1.2 ? 'x' : 'y';
+      if (state.axisLock === 'y') {
+        state.active = false;
+        return;
+      }
+    }
+
+    if (state.axisLock === 'x' && swipeContainerRef.current) {
+      const atStart = currentTabIdx === 0 && dx > 0;
+      const atEnd = currentTabIdx === TAB_ROUTES.length - 1 && dx < 0;
+      const visualDx = atStart || atEnd ? dx * 0.22 : dx * 0.85;
+      const opacity = atStart || atEnd ? 1 : Math.max(0.76, 1 - Math.abs(dx) / 680);
+
+      swipeContainerRef.current.style.transition = 'none';
+      swipeContainerRef.current.style.transform = `translate3d(${visualDx}px, 0, 0)`;
+      swipeContainerRef.current.style.opacity = String(opacity);
+    }
+  };
+
+  const resetSwipeTransform = (animate: boolean) => {
+    const el = swipeContainerRef.current;
+    if (!el) return;
+    if (animate) {
+      el.style.transition =
+        'transform 220ms cubic-bezier(0.22, 1, 0.36, 1), opacity 220ms ease';
+      el.style.transform = 'translate3d(0, 0, 0)';
+      el.style.opacity = '1';
+      window.setTimeout(() => {
+        if (swipeContainerRef.current) {
+          swipeContainerRef.current.style.transition = '';
+          swipeContainerRef.current.style.transform = '';
+          swipeContainerRef.current.style.opacity = '';
+        }
+      }, 230);
+    } else {
+      el.style.transition = '';
+      el.style.transform = '';
+      el.style.opacity = '';
+    }
+  };
+
+  const handleTouchEnd = () => {
+    const state = touchStateRef.current;
+    if (!state.active) return;
+    state.active = false;
+
+    if (state.axisLock !== 'x') return;
+
+    const elapsed = Math.max(1, performance.now() - state.startTime);
+    const velocity = Math.abs(state.dx) / elapsed;
+    const triggered = Math.abs(state.dx) > 64 || (Math.abs(state.dx) > 28 && velocity > 0.35);
+
+    if (triggered && state.dx < 0 && currentTabIdx < TAB_ROUTES.length - 1) {
+      resetSwipeTransform(false);
+      navigate(TAB_ROUTES[currentTabIdx + 1]);
+      return;
+    }
+
+    if (triggered && state.dx > 0 && currentTabIdx > 0) {
+      resetSwipeTransform(false);
+      navigate(TAB_ROUTES[currentTabIdx - 1]);
+      return;
+    }
+
+    resetSwipeTransform(true);
+  };
 
   if (loading) {
     return (
@@ -151,19 +333,45 @@ function ProtectedShell({ children }: { children: React.ReactNode }) {
   }
 
   return (
-    <div className="min-h-[100svh] bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100">
+    <div className="min-h-[100svh] overflow-x-hidden bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100">
       <Navbar onOpenDrawer={() => setDrawerOpen(true)} />
       {navigationStyle === 'drawer' && (
         <SideDrawer open={drawerOpen} onClose={() => setDrawerOpen(false)} />
       )}
       <main
+        ref={swipeContainerRef}
         key={location.pathname}
-        className={`max-w-3xl mx-auto px-4 pt-4 animate-page-enter ${
-          navigationStyle === 'pill' ? 'pb-28' : 'pb-8'
+        onTouchStart={handleTouchStart}
+        onTouchMove={handleTouchMove}
+        onTouchEnd={handleTouchEnd}
+        onTouchCancel={handleTouchEnd}
+        className={`max-w-3xl mx-auto px-4 pt-4 touch-pan-y ${enterAnimationClass} ${
+          navigationStyle === 'pill' ? 'pb-36' : 'pb-24'
         }`}
       >
         {children}
       </main>
+
+      {/* Always-floating Add Transaction button above Bottom Pill / Corner */}
+      <button
+        type="button"
+        onClick={() => setAddTxOpen(true)}
+        className={`fixed right-4 sm:right-6 z-40 px-4 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 active:scale-95 text-white shadow-lg shadow-emerald-600/35 flex items-center gap-2 text-sm font-semibold transition-[transform,background-color,bottom] duration-200 whitespace-nowrap ${
+          navigationStyle === 'pill'
+            ? 'bottom-[calc(5.25rem+env(safe-area-inset-bottom))]'
+            : 'bottom-[calc(1.5rem+env(safe-area-inset-bottom))]'
+        }`}
+      >
+        <Plus size={18} strokeWidth={2.5} />
+        <span>Add Transaction</span>
+      </button>
+
+      <TransactionModal
+        open={addTxOpen}
+        editingTransaction={null}
+        onClose={() => setAddTxOpen(false)}
+      />
+
       {navigationStyle === 'pill' && <BottomPillNav />}
       {!displayName && <UsernameOnboardingModal />}
     </div>

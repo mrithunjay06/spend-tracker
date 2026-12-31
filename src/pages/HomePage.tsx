@@ -5,7 +5,6 @@ import {
   ArrowRight,
   EyeOff,
   Pencil,
-  Plus,
   ShieldCheck,
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
@@ -30,7 +29,6 @@ export function HomePage() {
     settings,
     categories,
     transactions,
-    navigationStyle,
     dataLoading,
     dataError,
   } = useSettings();
@@ -151,20 +149,13 @@ export function HomePage() {
         ? 'text-amber-600 dark:text-amber-400'
         : 'text-rose-600 dark:text-rose-400';
 
-  const handleOpenAdd = () => {
-    setEditingTx(null);
-    setModalOpen(true);
-  };
-
   const handleOpenEdit = (tx: Transaction) => {
     setEditingTx(tx);
     setModalOpen(true);
   };
 
   return (
-    <div
-      className={`space-y-5 ${navigationStyle === 'pill' ? 'pb-36' : 'pb-24'}`}
-    >
+    <div className="space-y-5">
       {/* Greeting Header */}
       <section className="pt-0.5">
         <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
@@ -464,18 +455,6 @@ export function HomePage() {
           title="Current Week Spending"
         />
       </section>
-
-      {/* Floating Action Button */}
-      <button
-        type="button"
-        onClick={handleOpenAdd}
-        className={`fixed right-4 sm:right-6 z-40 px-4 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 active:scale-95 text-white shadow-lg shadow-emerald-600/35 flex items-center gap-2 text-sm font-semibold transition-[transform,background-color] duration-200 whitespace-nowrap ${
-          navigationStyle === 'pill' ? 'bottom-[5.75rem]' : 'bottom-6'
-        }`}
-      >
-        <Plus size={18} strokeWidth={2.5} />
-        <span>Add Transaction</span>
-      </button>
 
       <TransactionModal
         open={modalOpen}

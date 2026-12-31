@@ -2,6 +2,7 @@ import {
   Utensils,
   Car,
   ShoppingCart,
+  ShoppingBag,
   Film,
   Receipt,
   Tag,
@@ -23,6 +24,8 @@ import {
   PawPrint,
   Wrench,
   CreditCard,
+  User,
+  Users,
   type LucideIcon,
 } from 'lucide-react';
 
@@ -40,7 +43,10 @@ export const CATEGORY_ICONS: IconOption[] = [
   { id: 'fuel', label: 'Fuel', icon: Fuel },
   { id: 'plane', label: 'Flight', icon: Plane },
   { id: 'shopping-cart', label: 'Grocery', icon: ShoppingCart },
+  { id: 'shopping-bag', label: 'Shopping', icon: ShoppingBag },
   { id: 'shirt', label: 'Clothing', icon: Shirt },
+  { id: 'users', label: 'People', icon: Users },
+  { id: 'user', label: 'Person', icon: User },
   { id: 'film', label: 'Movies', icon: Film },
   { id: 'music', label: 'Music', icon: Music },
   { id: 'gamepad-2', label: 'Gaming', icon: Gamepad2 },
