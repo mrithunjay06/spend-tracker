@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useRef, useState } from 'react';
 import {
   HashRouter,
   Navigate,
@@ -173,27 +173,38 @@ function ProtectedShell({ children }: { children: React.ReactNode }) {
   const [addTxOpen, setAddTxOpen] = useState(false);
 
   const currentTabIdx = getTabIndex(location.pathname);
-  const prevTabIdxRef = useRef<number>(currentTabIdx);
+  const routeAnimRef = useRef<{
+    pathname: string;
+    tabIdx: number;
+    animClass: string;
+  }>({
+    pathname: location.pathname,
+    tabIdx: currentTabIdx,
+    animClass: 'animate-page-enter',
+  });
 
-  let enterAnimationClass = 'animate-page-enter';
-  if (
-    prevTabIdxRef.current !== -1 &&
-    currentTabIdx !== -1 &&
-    prevTabIdxRef.current !== currentTabIdx
-  ) {
-    enterAnimationClass =
-      currentTabIdx > prevTabIdxRef.current
-        ? 'animate-slide-from-right'
-        : 'animate-slide-from-left';
+  if (routeAnimRef.current.pathname !== location.pathname) {
+    const prevIdx = routeAnimRef.current.tabIdx;
+    let animClass = 'animate-page-enter';
+    if (prevIdx !== -1 && currentTabIdx !== -1 && prevIdx !== currentTabIdx) {
+      animClass =
+        currentTabIdx > prevIdx
+          ? 'animate-slide-from-right'
+          : 'animate-slide-from-left';
+    }
+    routeAnimRef.current = {
+      pathname: location.pathname,
+      tabIdx: currentTabIdx,
+      animClass,
+    };
   }
 
-  useEffect(() => {
-    prevTabIdxRef.current = currentTabIdx;
-  }, [currentTabIdx]);
+  const enterAnimationClass = routeAnimRef.current.animClass;
 
   // Instagram-style live horizontal swipe gesture across primary tabs
   const shellContainerRef = useRef<HTMLDivElement>(null);
   const swipeContainerRef = useRef<HTMLElement>(null);
+  const swipingOutRef = useRef(false);
   const touchStateRef = useRef<{
     active: boolean;
     startX: number;
@@ -211,7 +222,13 @@ function ProtectedShell({ children }: { children: React.ReactNode }) {
   });
 
   const handleTouchStart = (e: React.TouchEvent<HTMLDivElement>) => {
-    if (currentTabIdx === -1 || drawerOpen || addTxOpen || e.touches.length !== 1) {
+    if (
+      swipingOutRef.current ||
+      currentTabIdx === -1 ||
+      drawerOpen ||
+      addTxOpen ||
+      e.touches.length !== 1
+    ) {
       return;
     }
     if (document.querySelector('[role="dialog"]')) {
@@ -290,6 +307,25 @@ function ProtectedShell({ children }: { children: React.ReactNode }) {
     }
   };
 
+  const slideOutAndNavigate = (direction: 'left' | 'right', targetRoute: string) => {
+    const el = swipeContainerRef.current;
+    if (!el) {
+      navigate(targetRoute);
+      return;
+    }
+    swipingOutRef.current = true;
+    const exitOffset = direction === 'left' ? '-48%' : '48%';
+    el.style.transition =
+      'transform 105ms cubic-bezier(0.4, 0, 1, 1), opacity 105ms ease-out';
+    el.style.transform = `translate3d(${exitOffset}, 0, 0)`;
+    el.style.opacity = '0';
+
+    window.setTimeout(() => {
+      swipingOutRef.current = false;
+      navigate(targetRoute);
+    }, 105);
+  };
+
   const handleTouchEnd = () => {
     const state = touchStateRef.current;
     if (!state.active) return;
@@ -302,14 +338,12 @@ function ProtectedShell({ children }: { children: React.ReactNode }) {
     const triggered = Math.abs(state.dx) > 64 || (Math.abs(state.dx) > 28 && velocity > 0.35);
 
     if (triggered && state.dx < 0 && currentTabIdx < TAB_ROUTES.length - 1) {
-      resetSwipeTransform(false);
-      navigate(TAB_ROUTES[currentTabIdx + 1]);
+      slideOutAndNavigate('left', TAB_ROUTES[currentTabIdx + 1]);
       return;
     }
 
     if (triggered && state.dx > 0 && currentTabIdx > 0) {
-      resetSwipeTransform(false);
-      navigate(TAB_ROUTES[currentTabIdx - 1]);
+      slideOutAndNavigate('right', TAB_ROUTES[currentTabIdx - 1]);
       return;
     }
 
@@ -362,7 +396,7 @@ function ProtectedShell({ children }: { children: React.ReactNode }) {
         onClick={() => setAddTxOpen(true)}
         className={`fixed right-4 sm:right-6 z-30 px-4 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 active:scale-95 text-white shadow-lg shadow-emerald-600/35 flex items-center gap-2 text-sm font-semibold transition-[transform,background-color,bottom] duration-200 whitespace-nowrap ${
           navigationStyle === 'pill'
-            ? 'bottom-[calc(5.25rem+env(safe-area-inset-bottom))]'
+            ? 'bottom-[calc(5.65rem+env(safe-area-inset-bottom))]'
             : 'bottom-[calc(1.5rem+env(safe-area-inset-bottom))]'
         }`}
       >

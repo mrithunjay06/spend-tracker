@@ -52,26 +52,23 @@ export function BottomPillNav() {
               key={to}
               to={to}
               end={end}
-              className={`relative z-10 flex flex-col items-center justify-center gap-0.5 py-2 px-0.5 rounded-full transition-[transform,color] duration-200 active:scale-95 whitespace-nowrap ${
+              aria-label={label}
+              className={`relative z-10 min-h-[3.5rem] flex flex-col items-center justify-center gap-0.5 px-1 rounded-full transition-[transform,color] duration-200 active:scale-95 whitespace-nowrap ${
                 isActive
                   ? 'text-emerald-600 dark:text-emerald-400'
                   : 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200'
               }`}
             >
               <Icon
-                size={18}
-                strokeWidth={isActive ? 2.3 : 1.9}
-                className={`transition-transform duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] will-change-transform ${
-                  isActive ? 'scale-110 -translate-y-[1px]' : 'scale-100'
-                }`}
+                size={isActive ? 19 : 22}
+                strokeWidth={isActive ? 2.3 : 2}
+                className="transition-transform duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] will-change-transform"
               />
-              <span
-                className={`text-[9.5px] sm:text-[10.5px] leading-tight tracking-tight transition-opacity duration-200 whitespace-nowrap ${
-                  isActive ? 'font-bold opacity-100' : 'font-medium opacity-85'
-                }`}
-              >
-                {label}
-              </span>
+              {isActive && (
+                <span className="text-[9.5px] sm:text-[10.5px] font-bold leading-tight tracking-tight whitespace-nowrap animate-pill-label">
+                  {label}
+                </span>
+              )}
             </NavLink>
           );
         })}
