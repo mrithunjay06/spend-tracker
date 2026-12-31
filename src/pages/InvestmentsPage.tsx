@@ -294,7 +294,7 @@ export function InvestmentsPage() {
       )}
 
       {/* Portfolio Hero Card */}
-      <section className="rounded-3xl bg-white dark:bg-slate-900 p-5 sm:p-6 shadow-sm space-y-4 eased-hero-glow">
+      <section className="rounded-3xl bg-white dark:bg-slate-900 p-5 sm:p-6 shadow-sm space-y-4">
         <div className="flex items-center justify-between gap-3">
           <div>
             <p className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
@@ -444,7 +444,7 @@ export function InvestmentsPage() {
       {/* Add / Edit Scheme Modal */}
       {schemeModalOpen && (
         <div
-          className="fixed inset-0 z-50 flex items-end sm:items-center justify-center eased-scrim p-0 sm:p-4"
+          className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/70 p-0 sm:p-4"
           onClick={closeSchemeModal}
         >
           <div
@@ -561,7 +561,7 @@ export function InvestmentsPage() {
       {/* Scheme Detail & History Modal */}
       {selectedScheme && (
         <div
-          className="fixed inset-0 z-50 flex items-end sm:items-center justify-center eased-scrim p-0 sm:p-4"
+          className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/70 p-0 sm:p-4"
           onClick={closeDetailModal}
         >
           <div

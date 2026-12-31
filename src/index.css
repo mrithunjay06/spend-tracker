@@ -336,36 +336,6 @@ html.dark .border-t.dark\:border-slate-800\/80 {
   border-color: rgba(255, 255, 255, 0.06);
 }
 
-/* Multi-stop cubic-eased gradients (no abrupt linear band edges) */
-.eased-hero-glow {
-  background-image: linear-gradient(
-    180deg,
-    rgb(var(--accent-500) / 0.14) 0%,
-    rgb(var(--accent-500) / 0.118) 19%,
-    rgb(var(--accent-500) / 0.088) 34%,
-    rgb(var(--accent-500) / 0.058) 47%,
-    rgb(var(--accent-500) / 0.036) 56.5%,
-    rgb(var(--accent-500) / 0.021) 65%,
-    rgb(var(--accent-500) / 0.01) 73%,
-    rgb(var(--accent-500) / 0.004) 81%,
-    rgb(var(--accent-500) / 0) 100%
-  );
-}
-
-.eased-scrim {
-  background-image: linear-gradient(
-    180deg,
-    rgba(0, 0, 0, 0.56) 0%,
-    rgba(0, 0, 0, 0.61) 19%,
-    rgba(0, 0, 0, 0.66) 34%,
-    rgba(0, 0, 0, 0.71) 47%,
-    rgba(0, 0, 0, 0.75) 60%,
-    rgba(0, 0, 0, 0.78) 74%,
-    rgba(0, 0, 0, 0.8) 88%,
-    rgba(0, 0, 0, 0.81) 100%
-  );
-}
-
 /* GPU-composited animations locked smoothly above 24fps (transform + opacity only) */
 @keyframes metricSwitch {
   0% {

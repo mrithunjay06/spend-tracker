@@ -63,7 +63,7 @@ export function SideDrawer({ open, onClose, onOpenExport }: SideDrawerProps) {
     <div className="fixed inset-0 z-50 flex justify-start">
       {/* Backdrop */}
       <div
-        className="fixed inset-0 eased-scrim"
+        className="fixed inset-0 bg-black/70"
         onClick={onClose}
         aria-hidden="true"
       />

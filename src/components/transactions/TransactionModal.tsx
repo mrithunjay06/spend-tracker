@@ -129,7 +129,7 @@ export function TransactionModal({
   return (
     <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4">
       <div
-        className="fixed inset-0 eased-scrim"
+        className="fixed inset-0 bg-black/70"
         onClick={onClose}
         aria-hidden="true"
       />

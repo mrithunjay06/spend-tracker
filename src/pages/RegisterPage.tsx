@@ -59,7 +59,7 @@ export function RegisterPage() {
 
   return (
     <div className="min-h-[100svh] flex items-center justify-center p-4 bg-slate-50 dark:bg-slate-950">
-      <div className="w-full max-w-md rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-6 sm:p-8 shadow-xl eased-hero-glow">
+      <div className="w-full max-w-md rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-6 sm:p-8 shadow-xl">
         <div className="flex flex-col items-center text-center mb-6">
           <div className="mb-3">
             <BrandLogo size="lg" />

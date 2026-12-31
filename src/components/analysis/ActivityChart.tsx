@@ -34,7 +34,6 @@ const BAR_COLORS: Record<AccentTheme, { hex: string; cursor: string }> = {
 export function ActivityChart({ data, currency, title }: ActivityChartProps) {
   const { accentTheme } = useSettings();
   const palette = BAR_COLORS[accentTheme] ?? BAR_COLORS.aquamarine;
-  const gradientId = `barEased-${accentTheme}`;
 
   return (
     <div className="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800/80 p-5 shadow-sm">
@@ -44,16 +43,6 @@ export function ActivityChart({ data, currency, title }: ActivityChartProps) {
       <div className="h-56 w-full">
         <ResponsiveContainer width="100%" height="100%">
           <BarChart data={data} margin={{ top: 6, right: 8, left: -16, bottom: 0 }}>
-            <defs>
-              <linearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor={palette.hex} stopOpacity={1} />
-                <stop offset="19%" stopColor={palette.hex} stopOpacity={0.98} />
-                <stop offset="38%" stopColor={palette.hex} stopOpacity={0.92} />
-                <stop offset="58%" stopColor={palette.hex} stopOpacity={0.83} />
-                <stop offset="78%" stopColor={palette.hex} stopOpacity={0.73} />
-                <stop offset="100%" stopColor={palette.hex} stopOpacity={0.66} />
-              </linearGradient>
-            </defs>
             <CartesianGrid
               strokeDasharray="3 3"
               vertical={false}
@@ -88,7 +77,7 @@ export function ActivityChart({ data, currency, title }: ActivityChartProps) {
             />
             <Bar
               dataKey="amount"
-              fill={`url(#${gradientId})`}
+              fill={palette.hex}
               radius={[6, 6, 0, 0]}
               maxBarSize={36}
               animationDuration={280}
