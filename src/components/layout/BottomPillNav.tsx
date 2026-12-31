@@ -33,7 +33,7 @@ export function BottomPillNav() {
   return (
     <nav
       aria-label="Bottom pill navigation"
-      className="fixed bottom-3 left-1/2 -translate-x-1/2 z-40 w-[calc(100%-1.5rem)] max-w-md pb-[env(safe-area-inset-bottom)] pointer-events-none"
+      className="fixed bottom-3 left-1/2 -translate-x-1/2 z-30 w-[calc(100%-1.5rem)] max-w-md pb-[env(safe-area-inset-bottom)] pointer-events-none"
     >
       <div className="pointer-events-auto relative grid grid-cols-5 items-center rounded-full p-1.5 bg-white dark:bg-slate-900 shadow-[0_10px_30px_rgba(0,0,0,0.26)]">
         {/* Fluid sliding active indicator */}

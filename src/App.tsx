@@ -356,7 +356,7 @@ function ProtectedShell({ children }: { children: React.ReactNode }) {
       <button
         type="button"
         onClick={() => setAddTxOpen(true)}
-        className={`fixed right-4 sm:right-6 z-40 px-4 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 active:scale-95 text-white shadow-lg shadow-emerald-600/35 flex items-center gap-2 text-sm font-semibold transition-[transform,background-color,bottom] duration-200 whitespace-nowrap ${
+        className={`fixed right-4 sm:right-6 z-30 px-4 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 active:scale-95 text-white shadow-lg shadow-emerald-600/35 flex items-center gap-2 text-sm font-semibold transition-[transform,background-color,bottom] duration-200 whitespace-nowrap ${
           navigationStyle === 'pill'
             ? 'bottom-[calc(5.25rem+env(safe-area-inset-bottom))]'
             : 'bottom-[calc(1.5rem+env(safe-area-inset-bottom))]'
