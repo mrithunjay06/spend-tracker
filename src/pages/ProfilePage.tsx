@@ -11,6 +11,7 @@ import {
   X,
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import { ConfirmLogoutModal } from '../components/auth/ConfirmLogoutModal';
 import { PasswordInput } from '../components/ui/PasswordInput';
 import { useAuth } from '../context/AuthContext';
 import { useModalBackHandler } from '../lib/useModalBackHandler';
@@ -27,6 +28,7 @@ export function ProfilePage() {
 
   // Change Password Modal
   const [passwordModalOpen, setPasswordModalOpen] = useState(false);
+  const [logoutConfirmOpen, setLogoutConfirmOpen] = useState(false);
   const [newPassword, setNewPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [pwSaving, setPwSaving] = useState(false);
@@ -250,13 +252,19 @@ export function ProfilePage() {
         </div>
         <button
           type="button"
-          onClick={signOut}
+          onClick={() => setLogoutConfirmOpen(true)}
           className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-semibold text-rose-600 dark:text-rose-400 bg-rose-500/10 hover:bg-rose-500/20 transition-colors whitespace-nowrap shrink-0"
         >
           <LogOut size={15} />
           <span>Logout</span>
         </button>
       </section>
+
+      <ConfirmLogoutModal
+        open={logoutConfirmOpen}
+        onClose={() => setLogoutConfirmOpen(false)}
+        onConfirm={signOut}
+      />
 
       {/* Change Username Modal Window */}
       {usernameModalOpen && (

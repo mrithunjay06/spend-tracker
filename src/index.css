@@ -46,6 +46,7 @@ html[data-surface='gray'] {
   --surface-canvas: hsl(0 0% 96%);
   --surface-card: hsl(0 0% 100%);
   --surface-elevated: hsl(0 0% 91%);
+  --surface-pill: hsl(0 0% 88%);
   --surface-header: hsl(0 0% 96% / 0.92);
   --text-strong: hsl(0 0% 10%);
   --text-base: hsl(0 0% 24%);
@@ -57,6 +58,7 @@ html[data-surface='blue'] {
   --surface-canvas: hsl(220 30% 96%);
   --surface-card: hsl(220 35% 99%);
   --surface-elevated: hsl(220 26% 91%);
+  --surface-pill: hsl(220 28% 88%);
   --surface-header: hsl(220 30% 96% / 0.92);
   --text-strong: hsl(220 40% 12%);
   --text-base: hsl(220 24% 26%);
@@ -68,6 +70,7 @@ html[data-surface='purple'] {
   --surface-canvas: hsl(262 34% 96%);
   --surface-card: hsl(262 35% 99%);
   --surface-elevated: hsl(262 30% 91%);
+  --surface-pill: hsl(262 30% 88%);
   --surface-header: hsl(262 34% 96% / 0.92);
   --text-strong: hsl(262 38% 12%);
   --text-base: hsl(262 22% 26%);
@@ -79,6 +82,7 @@ html[data-surface='red'] {
   --surface-canvas: hsl(345 36% 96%);
   --surface-card: hsl(345 35% 99%);
   --surface-elevated: hsl(345 32% 91%);
+  --surface-pill: hsl(345 32% 88%);
   --surface-header: hsl(345 36% 96% / 0.92);
   --text-strong: hsl(345 38% 12%);
   --text-base: hsl(345 22% 26%);
@@ -90,6 +94,7 @@ html[data-surface='green'] {
   --surface-canvas: hsl(156 34% 96%);
   --surface-card: hsl(156 35% 99%);
   --surface-elevated: hsl(156 30% 90%);
+  --surface-pill: hsl(156 30% 87%);
   --surface-header: hsl(156 34% 96% / 0.92);
   --text-strong: hsl(156 38% 11%);
   --text-base: hsl(156 22% 25%);
@@ -101,6 +106,7 @@ html[data-surface='amber'] {
   --surface-canvas: hsl(36 38% 96%);
   --surface-card: hsl(36 35% 99%);
   --surface-elevated: hsl(36 34% 90%);
+  --surface-pill: hsl(36 34% 87%);
   --surface-header: hsl(36 38% 96% / 0.92);
   --text-strong: hsl(36 38% 12%);
   --text-base: hsl(36 22% 26%);
@@ -114,6 +120,7 @@ html.dark[data-surface='gray'] {
   --surface-canvas: hsl(0 0% 6%);
   --surface-card: hsl(0 0% 11%);
   --surface-elevated: hsl(0 0% 16%);
+  --surface-pill: hsl(0 0% 4.5%);
   --surface-header: hsl(0 0% 6% / 0.92);
   --text-strong: hsl(0 0% 96%);
   --text-base: hsl(0 0% 84%);
@@ -125,6 +132,7 @@ html.dark[data-surface='blue'] {
   --surface-canvas: hsl(220 46% 6%);
   --surface-card: hsl(220 40% 11%);
   --surface-elevated: hsl(220 36% 17%);
+  --surface-pill: hsl(220 44% 4.5%);
   --surface-header: hsl(220 46% 6% / 0.92);
   --text-strong: hsl(220 25% 96%);
   --text-base: hsl(220 18% 84%);
@@ -136,6 +144,7 @@ html.dark[data-surface='purple'] {
   --surface-canvas: hsl(262 44% 6%);
   --surface-card: hsl(262 38% 11%);
   --surface-elevated: hsl(262 34% 17%);
+  --surface-pill: hsl(262 42% 4.5%);
   --surface-header: hsl(262 44% 6% / 0.92);
   --text-strong: hsl(262 24% 96%);
   --text-base: hsl(262 18% 84%);
@@ -147,6 +156,7 @@ html.dark[data-surface='red'] {
   --surface-canvas: hsl(345 42% 6%);
   --surface-card: hsl(345 36% 11%);
   --surface-elevated: hsl(345 32% 17%);
+  --surface-pill: hsl(345 40% 4.5%);
   --surface-header: hsl(345 42% 6% / 0.92);
   --text-strong: hsl(345 24% 96%);
   --text-base: hsl(345 18% 84%);
@@ -158,6 +168,7 @@ html.dark[data-surface='green'] {
   --surface-canvas: hsl(156 44% 6%);
   --surface-card: hsl(156 38% 10%);
   --surface-elevated: hsl(156 34% 16%);
+  --surface-pill: hsl(156 42% 4.5%);
   --surface-header: hsl(156 44% 6% / 0.92);
   --text-strong: hsl(156 24% 96%);
   --text-base: hsl(156 18% 84%);
@@ -169,6 +180,7 @@ html.dark[data-surface='amber'] {
   --surface-canvas: hsl(36 38% 6%);
   --surface-card: hsl(36 32% 11%);
   --surface-elevated: hsl(36 28% 16%);
+  --surface-pill: hsl(36 36% 4.5%);
   --surface-header: hsl(36 38% 6% / 0.92);
   --text-strong: hsl(36 24% 96%);
   --text-base: hsl(36 18% 84%);
@@ -181,32 +193,38 @@ html.dark.amoled {
   --surface-canvas: hsl(0 0% 0%);
   --surface-card: hsl(0 0% 6%);
   --surface-elevated: hsl(0 0% 11%);
+  --surface-pill: hsl(0 0% 3.5%);
   --surface-header: hsl(0 0% 0% / 0.94);
 }
 
 html.dark.amoled[data-surface='blue'] {
   --surface-card: hsl(220 40% 7%);
   --surface-elevated: hsl(220 36% 12%);
+  --surface-pill: hsl(220 38% 4%);
 }
 
 html.dark.amoled[data-surface='purple'] {
   --surface-card: hsl(262 38% 7%);
   --surface-elevated: hsl(262 34% 12%);
+  --surface-pill: hsl(262 36% 4%);
 }
 
 html.dark.amoled[data-surface='red'] {
   --surface-card: hsl(345 36% 7%);
   --surface-elevated: hsl(345 32% 12%);
+  --surface-pill: hsl(345 34% 4%);
 }
 
 html.dark.amoled[data-surface='green'] {
   --surface-card: hsl(156 38% 7%);
   --surface-elevated: hsl(156 34% 11%);
+  --surface-pill: hsl(156 36% 4%);
 }
 
 html.dark.amoled[data-surface='amber'] {
   --surface-card: hsl(36 32% 7%);
   --surface-elevated: hsl(36 28% 12%);
+  --surface-pill: hsl(36 30% 4%);
 }
 
 @layer base {
@@ -281,6 +299,10 @@ html.dark .dark\:bg-slate-800\/80 {
 html .bg-white\/85,
 html.dark .dark\:bg-slate-950\/85 {
   background-color: var(--surface-header);
+}
+
+.surface-pill {
+  background-color: var(--surface-pill);
 }
 
 html .text-slate-900,

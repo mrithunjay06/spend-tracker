@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import {
   BarChart3,
   Home,
@@ -11,6 +12,7 @@ import {
 import { NavLink } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { useModalBackHandler } from '../../lib/useModalBackHandler';
+import { ConfirmLogoutModal } from '../auth/ConfirmLogoutModal';
 import { BrandLogo } from '../ui/BrandLogo';
 
 interface SideDrawerProps {
@@ -29,18 +31,22 @@ const NAV_ITEMS = [
 
 export function SideDrawer({ open, onClose }: SideDrawerProps) {
   const { user, displayName, signOut } = useAuth();
+  const [logoutConfirmOpen, setLogoutConfirmOpen] = useState(false);
 
-  useModalBackHandler(open, onClose);
+  useModalBackHandler(open && !logoutConfirmOpen, onClose);
 
-  if (!open) return null;
+  if (!open && !logoutConfirmOpen) return null;
 
-  const handleLogout = async () => {
+  const handleConfirmLogout = async () => {
+    setLogoutConfirmOpen(false);
     onClose();
     await signOut();
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex justify-start">
+    <>
+      {open && (
+        <div className="fixed inset-0 z-50 flex justify-start">
       {/* Backdrop */}
       <div
         className="fixed inset-0 bg-black/70"
@@ -108,7 +114,7 @@ export function SideDrawer({ open, onClose }: SideDrawerProps) {
 
           <button
             type="button"
-            onClick={handleLogout}
+            onClick={() => setLogoutConfirmOpen(true)}
             className="w-full flex items-center justify-center gap-2 px-3.5 py-2.5 rounded-2xl text-sm font-medium text-rose-600 dark:text-rose-400 bg-rose-500/12 hover:bg-rose-500/20 transition-colors whitespace-nowrap"
           >
             <LogOut size={16} />
@@ -116,6 +122,14 @@ export function SideDrawer({ open, onClose }: SideDrawerProps) {
           </button>
         </div>
       </aside>
-    </div>
+        </div>
+      )}
+
+      <ConfirmLogoutModal
+        open={logoutConfirmOpen}
+        onClose={() => setLogoutConfirmOpen(false)}
+        onConfirm={handleConfirmLogout}
+      />
+    </>
   );
 }

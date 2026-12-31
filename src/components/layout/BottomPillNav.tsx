@@ -35,7 +35,7 @@ export function BottomPillNav() {
       aria-label="Bottom pill navigation"
       className="fixed bottom-3 left-1/2 -translate-x-1/2 z-30 w-[calc(100%-1.5rem)] max-w-md pb-[env(safe-area-inset-bottom)] pointer-events-none"
     >
-      <div className="pointer-events-auto relative grid grid-cols-5 items-center rounded-full p-1.5 bg-white dark:bg-slate-900 shadow-[0_10px_30px_rgba(0,0,0,0.26)]">
+      <div className="pointer-events-auto relative grid grid-cols-5 items-center rounded-full p-1.5 surface-pill ring-1 ring-black/[0.06] dark:ring-white/[0.08] shadow-[0_12px_32px_rgba(0,0,0,0.34)]">
         {/* Fluid sliding active indicator */}
         <div
           aria-hidden="true"

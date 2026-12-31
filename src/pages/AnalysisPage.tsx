@@ -404,7 +404,7 @@ export function AnalysisPage() {
                     setSelectedDayDate(getTodayISO());
                     setSelectedCategoryId(null);
                   }}
-                  className="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/25 hover:bg-emerald-500/25 transition-colors whitespace-nowrap shrink-0"
+                  className="px-3 py-1.5 rounded-xl text-xs font-semibold bg-emerald-600 hover:bg-emerald-500 active:scale-95 text-white shadow-sm shadow-emerald-600/25 transition-[transform,background-color] duration-150 whitespace-nowrap shrink-0"
                 >
                   Today
                 </button>
@@ -473,7 +473,7 @@ export function AnalysisPage() {
                     setSelectedWeekDate(getTodayISO());
                     setSelectedCategoryId(null);
                   }}
-                  className="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/25 hover:bg-emerald-500/25 transition-colors whitespace-nowrap shrink-0"
+                  className="px-3 py-1.5 rounded-xl text-xs font-semibold bg-emerald-600 hover:bg-emerald-500 active:scale-95 text-white shadow-sm shadow-emerald-600/25 transition-[transform,background-color] duration-150 whitespace-nowrap shrink-0"
                 >
                   Current Week
                 </button>
