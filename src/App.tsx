@@ -1,12 +1,12 @@
 import React, { useState } from 'react';
-import { HashRouter, Navigate, Route, Routes } from 'react-router-dom';
+import { HashRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { Database, User } from 'lucide-react';
 import { BrandLogo } from './components/ui/BrandLogo';
+import { BottomPillNav } from './components/layout/BottomPillNav';
 import { Navbar } from './components/layout/Navbar';
 import { SideDrawer } from './components/layout/SideDrawer';
-import { ExportCsvModal } from './components/settings/ExportCsvModal';
 import { AuthProvider, useAuth } from './context/AuthContext';
-import { SettingsProvider } from './context/SettingsContext';
+import { SettingsProvider, useSettings } from './context/SettingsContext';
 import { AnalysisPage } from './pages/AnalysisPage';
 import { HomePage } from './pages/HomePage';
 import { InvestmentsPage } from './pages/InvestmentsPage';
@@ -129,8 +129,9 @@ function UsernameOnboardingModal() {
 
 function ProtectedShell({ children }: { children: React.ReactNode }) {
   const { user, displayName, loading } = useAuth();
+  const { navigationStyle } = useSettings();
+  const location = useLocation();
   const [drawerOpen, setDrawerOpen] = useState(false);
-  const [exportOpen, setExportOpen] = useState(false);
 
   if (loading) {
     return (
@@ -152,13 +153,18 @@ function ProtectedShell({ children }: { children: React.ReactNode }) {
   return (
     <div className="min-h-[100svh] bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100">
       <Navbar onOpenDrawer={() => setDrawerOpen(true)} />
-      <SideDrawer
-        open={drawerOpen}
-        onClose={() => setDrawerOpen(false)}
-        onOpenExport={() => setExportOpen(true)}
-      />
-      <main className="max-w-3xl mx-auto px-4 pt-4">{children}</main>
-      <ExportCsvModal open={exportOpen} onClose={() => setExportOpen(false)} />
+      {navigationStyle === 'drawer' && (
+        <SideDrawer open={drawerOpen} onClose={() => setDrawerOpen(false)} />
+      )}
+      <main
+        key={location.pathname}
+        className={`max-w-3xl mx-auto px-4 pt-4 animate-page-enter ${
+          navigationStyle === 'pill' ? 'pb-28' : 'pb-8'
+        }`}
+      >
+        {children}
+      </main>
+      {navigationStyle === 'pill' && <BottomPillNav />}
       {!displayName && <UsernameOnboardingModal />}
     </div>
   );

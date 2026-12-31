@@ -1,4 +1,4 @@
-const CACHE_NAME = 'spendpulse-shell-v11';
+const CACHE_NAME = 'spendpulse-shell-v12';
 
 self.addEventListener('install', (event) => {
   event.waitUntil(

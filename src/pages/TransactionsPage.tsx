@@ -11,7 +11,8 @@ type SortMode = 'newest' | 'highest';
 type VisibilityFilter = 'all' | 'regular' | 'anonymous';
 
 export function TransactionsPage() {
-  const { settings, categories, transactions, dataLoading } = useSettings();
+  const { settings, categories, transactions, navigationStyle, dataLoading } =
+    useSettings();
 
   const [visibilityFilter, setVisibilityFilter] =
     useState<VisibilityFilter>('all');
@@ -112,7 +113,9 @@ export function TransactionsPage() {
   };
 
   return (
-    <div className="space-y-5 pb-24">
+    <div
+      className={`space-y-5 ${navigationStyle === 'pill' ? 'pb-36' : 'pb-24'}`}
+    >
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
           <h1 className="text-xl font-bold text-slate-900 dark:text-slate-100">
@@ -344,7 +347,9 @@ export function TransactionsPage() {
           setEditingTx(null);
           setModalOpen(true);
         }}
-        className="fixed bottom-6 right-6 z-40 px-4 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 active:scale-95 text-white shadow-lg shadow-emerald-600/35 flex items-center gap-2 text-sm font-semibold transition-[transform,background-color] duration-150 whitespace-nowrap"
+        className={`fixed right-4 sm:right-6 z-40 px-4 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 active:scale-95 text-white shadow-lg shadow-emerald-600/35 flex items-center gap-2 text-sm font-semibold transition-[transform,background-color] duration-200 whitespace-nowrap ${
+          navigationStyle === 'pill' ? 'bottom-[5.75rem]' : 'bottom-6'
+        }`}
       >
         <Plus size={18} strokeWidth={2.5} />
         <span>Add Transaction</span>

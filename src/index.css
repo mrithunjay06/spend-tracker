@@ -366,12 +366,46 @@ html.dark .border-t.dark\:border-slate-800\/80 {
 
 .animate-sheet-in {
   will-change: transform, opacity;
-  animation: modalSheetIn 200ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: modalSheetIn 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes drawerIn {
+  0% {
+    opacity: 0;
+    transform: translate3d(-20px, 0, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.animate-drawer-in {
+  will-change: transform, opacity;
+  animation: drawerIn 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes pageEnter {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 6px, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.animate-page-enter {
+  will-change: transform, opacity;
+  animation: pageEnter 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 @media (prefers-reduced-motion: reduce) {
   .animate-metric-switch,
-  .animate-sheet-in {
+  .animate-sheet-in,
+  .animate-drawer-in,
+  .animate-page-enter {
     animation: none;
   }
 }

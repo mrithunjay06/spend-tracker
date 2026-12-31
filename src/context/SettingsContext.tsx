@@ -8,6 +8,7 @@ import type {
   InvestmentEntry,
   InvestmentEntryInput,
   InvestmentInput,
+  NavigationStyle,
   PaymentMode,
   SurfaceTheme,
   ThemeMode,
@@ -54,6 +55,7 @@ const THEME_STORAGE_KEY = 'spend_tracker_theme';
 const AMOLED_STORAGE_KEY = 'spend_tracker_amoled';
 const ACCENT_STORAGE_KEY = 'spend_tracker_accent';
 const SURFACE_STORAGE_KEY = 'spend_tracker_surface';
+const NAV_STYLE_STORAGE_KEY = 'spend_tracker_nav_style';
 
 const DEFAULT_CATEGORIES_SEED = [
   { name: 'Food', icon: 'utensils', color: '#F97316', is_default: false },
@@ -84,10 +86,12 @@ interface SettingsContextValue {
   amoledMode: boolean;
   accentTheme: AccentTheme;
   surfaceTheme: SurfaceTheme;
+  navigationStyle: NavigationStyle;
   setThemeMode: (mode: ThemeMode) => Promise<void>;
   setAmoledMode: (enabled: boolean) => void;
   setAccentTheme: (accent: AccentTheme) => void;
   setSurfaceTheme: (surface: SurfaceTheme) => void;
+  setNavigationStyle: (style: NavigationStyle) => void;
   toggleTheme: () => Promise<void>;
   updateSettings: (
     updates: Partial<Pick<UserSettings, 'weekly_budget' | 'week_start_day' | 'currency' | 'theme'>>
@@ -189,6 +193,18 @@ function getInitialSurface(): SurfaceTheme {
   return 'gray';
 }
 
+function getInitialNavStyle(): NavigationStyle {
+  try {
+    const stored = localStorage.getItem(NAV_STYLE_STORAGE_KEY);
+    if (stored === 'pill' || stored === 'drawer') {
+      return stored;
+    }
+  } catch {
+    // Ignore storage errors
+  }
+  return 'pill';
+}
+
 function resolveDarkMode(mode: ThemeMode): boolean {
   if (mode === 'dark') return true;
   if (mode === 'light') return false;
@@ -268,6 +284,9 @@ export function SettingsProvider({ children }: { children: React.ReactNode }) {
   );
   const [surfaceTheme, setSurfaceState] = useState<SurfaceTheme>(() =>
     getInitialSurface()
+  );
+  const [navigationStyle, setNavigationStyleState] = useState<NavigationStyle>(
+    () => getInitialNavStyle()
   );
   const [theme, setTheme] = useState<ThemeMode>(() => getInitialTheme());
 
@@ -490,6 +509,15 @@ export function SettingsProvider({ children }: { children: React.ReactNode }) {
 
   const setSurfaceTheme = (surface: SurfaceTheme) => {
     setSurfaceState(surface);
+  };
+
+  const setNavigationStyle = (style: NavigationStyle) => {
+    setNavigationStyleState(style);
+    try {
+      localStorage.setItem(NAV_STYLE_STORAGE_KEY, style);
+    } catch {
+      // Ignore storage errors
+    }
   };
 
   const toggleTheme = async () => {
@@ -796,10 +824,12 @@ export function SettingsProvider({ children }: { children: React.ReactNode }) {
         amoledMode,
         accentTheme,
         surfaceTheme,
+        navigationStyle,
         setThemeMode,
         setAmoledMode,
         setAccentTheme,
         setSurfaceTheme,
+        setNavigationStyle,
         toggleTheme,
         updateSettings,
         addCategory,

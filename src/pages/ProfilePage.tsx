@@ -1,5 +1,14 @@
 import React, { useEffect, useState } from 'react';
-import { Check, LogOut, Mail, Shield, User } from 'lucide-react';
+import {
+  Check,
+  ChevronRight,
+  LogOut,
+  Mail,
+  Settings,
+  Shield,
+  User,
+} from 'lucide-react';
+import { Link } from 'react-router-dom';
 import { PasswordInput } from '../components/ui/PasswordInput';
 import { useAuth } from '../context/AuthContext';
 
@@ -111,6 +120,29 @@ export function ProfilePage() {
             <span>Signed in via {provider}</span>
           </span>
         </div>
+      </section>
+
+      {/* Profile Settings Entry */}
+      <section className="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800/80 p-3">
+        <Link
+          to="/settings"
+          className="w-full flex items-center justify-between gap-4 p-2.5 rounded-2xl hover:bg-slate-50 dark:hover:bg-slate-800/50 active:scale-[0.99] transition-[transform,background-color] duration-150"
+        >
+          <div className="flex items-center gap-3 min-w-0">
+            <div className="w-10 h-10 rounded-xl bg-emerald-500/15 flex items-center justify-center text-emerald-500 shrink-0">
+              <Settings size={19} />
+            </div>
+            <div className="min-w-0">
+              <p className="text-sm font-bold text-slate-900 dark:text-slate-100">
+                App Settings
+              </p>
+              <p className="text-xs text-slate-500 dark:text-slate-400 truncate">
+                Menu style, budget, categories, theme, CSV export &amp; app
+              </p>
+            </div>
+          </div>
+          <ChevronRight size={18} className="text-slate-400 shrink-0" />
+        </Link>
       </section>
 
       {/* Username / Display Name */}

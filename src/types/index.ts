@@ -1,5 +1,7 @@
 export type ThemeMode = 'light' | 'dark' | 'system';
 
+export type NavigationStyle = 'pill' | 'drawer';
+
 export type AccentTheme =
   | 'aquamarine'
   | 'azure'

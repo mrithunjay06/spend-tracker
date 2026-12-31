@@ -26,8 +26,14 @@ function getGreetingPrefix(hour: number): string {
 
 export function HomePage() {
   const { displayName } = useAuth();
-  const { settings, categories, transactions, dataLoading, dataError } =
-    useSettings();
+  const {
+    settings,
+    categories,
+    transactions,
+    navigationStyle,
+    dataLoading,
+    dataError,
+  } = useSettings();
   const [modalOpen, setModalOpen] = useState(false);
   const [limitModalOpen, setLimitModalOpen] = useState(false);
   const [editingTx, setEditingTx] = useState<Transaction | null>(null);
@@ -156,7 +162,9 @@ export function HomePage() {
   };
 
   return (
-    <div className="space-y-5 pb-24">
+    <div
+      className={`space-y-5 ${navigationStyle === 'pill' ? 'pb-36' : 'pb-24'}`}
+    >
       {/* Greeting Header */}
       <section className="pt-0.5">
         <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
@@ -461,7 +469,9 @@ export function HomePage() {
       <button
         type="button"
         onClick={handleOpenAdd}
-        className="fixed bottom-6 right-6 z-40 px-4 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 active:scale-95 text-white shadow-lg shadow-emerald-600/35 flex items-center gap-2 text-sm font-semibold transition-[transform,background-color] duration-150 whitespace-nowrap"
+        className={`fixed right-4 sm:right-6 z-40 px-4 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 active:scale-95 text-white shadow-lg shadow-emerald-600/35 flex items-center gap-2 text-sm font-semibold transition-[transform,background-color] duration-200 whitespace-nowrap ${
+          navigationStyle === 'pill' ? 'bottom-[5.75rem]' : 'bottom-6'
+        }`}
       >
         <Plus size={18} strokeWidth={2.5} />
         <span>Add Transaction</span>
